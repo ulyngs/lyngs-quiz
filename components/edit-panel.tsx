@@ -75,29 +75,7 @@ export function EditPanel() {
             const suggestedName = safeName.endsWith('.json') ? safeName : `${safeName}.json`;
             const jsonString = JSON.stringify(game, null, 2);
 
-            // Use the File System Access API for a native "Save As" dialog
-            if ('showSaveFilePicker' in window) {
-                try {
-                    const handle = await (window as any).showSaveFilePicker({
-                        suggestedName,
-                        types: [{
-                            description: 'JSON Files',
-                            accept: { 'application/json': ['.json'] },
-                        }],
-                    });
-                    const writable = await handle.createWritable();
-                    await writable.write(jsonString);
-                    await writable.close();
-                    showFeedback(`Exported ${game.name}`);
-                    return;
-                } catch (err: any) {
-                    // User cancelled the dialog
-                    if (err.name === 'AbortError') return;
-                    throw err;
-                }
-            }
-
-            // Fallback for browsers without File System Access API
+            // Use blob download method (avoids File System Access API security warnings)
             const blob = new Blob([jsonString], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
