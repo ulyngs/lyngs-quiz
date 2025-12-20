@@ -9,7 +9,7 @@ import { Edit2, Save } from "lucide-react";
 import { useState } from "react";
 
 export function Scoreboard() {
-    const { teams, updateTeamName, updateTeamScore, isEditMode, currencySymbol } = useGameStore();
+    const { teams, updateTeamName, updateTeamScore, isScoreEditMode, currencySymbol } = useGameStore();
     const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
     const [tempName, setTempName] = useState("");
 
@@ -73,7 +73,7 @@ export function Scoreboard() {
                             {team.score < 0 ? "-" : ""}{currencySymbol}{Math.abs(team.score)}
                         </div>
 
-                        {isEditMode && (
+                        {isScoreEditMode && (
                             <div className="flex gap-2 mt-2">
                                 <Button className="h-6 text-xs" variant="destructive" onClick={() => updateTeamScore(team.id, -100)}>-100</Button>
                                 <Button className="h-6 text-xs" variant="secondary" onClick={() => updateTeamScore(team.id, 100)}>+100</Button>

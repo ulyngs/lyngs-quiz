@@ -5,7 +5,7 @@ export const translations = {
         // Game phases and buttons
         welcomeTo: 'Welcome to',
         startGame: 'Start Game',
-        finalJeopardy: 'Final Jeopardy',
+        finalJeopardy: 'Final Oxfordy',
         goToFinal: 'Go to Final',
         placeWagers: 'Place Wagers',
         revealQuestion: 'Reveal Question',
@@ -71,6 +71,12 @@ export const translations = {
 
         // Final Jeopardy
         category: 'Category',
+        finalCategory: 'Final Category',
+        finalJeopardyQuestion: 'Final Jeopardy Question',
+        correctAnswer: 'Correct Answer',
+        showWinner: 'Show Winner',
+        teamsWritingWagers: '(Teams writing wagers on paper...)',
+        teamsWritingAnswers: '(Teams writing answers on paper...)',
     },
     da: {
         // Game phases and buttons
@@ -142,6 +148,12 @@ export const translations = {
 
         // Final Jeopardy
         category: 'Kategori',
+        finalCategory: 'Finalekategori',
+        finalJeopardyQuestion: 'Finale Spørgsmål',
+        correctAnswer: 'Korrekte Svar',
+        showWinner: 'Vis Vinder',
+        teamsWritingWagers: '(Hold skriver indsatser på papir...)',
+        teamsWritingAnswers: '(Hold skriver svar på papir...)',
     }
 } as const;
 

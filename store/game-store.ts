@@ -39,6 +39,7 @@ export interface GameConfig {
 
 interface GameState {
   isEditMode: boolean;
+  isScoreEditMode: boolean;
   currencySymbol: string;
   phase: GamePhase;
   categories: Category[];
@@ -55,6 +56,7 @@ interface GameState {
 
   // Actions
   setEditMode: (isEdit: boolean) => void;
+  setScoreEditMode: (isEdit: boolean) => void;
   setCurrencySymbol: (symbol: string) => void;
   setGameTitle: (title: string) => void;
   setLanguage: (language: Language) => void;
@@ -100,6 +102,7 @@ export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
       isEditMode: false,
+      isScoreEditMode: false,
       currencySymbol: '$',
       phase: 'intro',
       categories: initialCategories,
@@ -115,6 +118,7 @@ export const useGameStore = create<GameState>()(
       fontSize: 'medium',
 
       setEditMode: (isEdit) => set({ isEditMode: isEdit }),
+      setScoreEditMode: (isEdit) => set({ isScoreEditMode: isEdit }),
       setCurrencySymbol: (symbol) => set({ currencySymbol: symbol }),
       setGameTitle: (title) => set({ gameTitle: title }),
       setLanguage: (language) => set({ language }),

@@ -8,14 +8,12 @@ import { EditPanel } from "@/components/edit-panel";
 import { FinalJeopardy } from "@/components/final-jeopardy";
 import { useGameStore } from "@/store/game-store";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Settings, Play, Trophy } from "lucide-react";
+import { Trophy, Edit2, BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/translations";
 
 export default function Home() {
-  const { isEditMode, setEditMode, phase, setPhase, categories, resetGame, gameTitle, language, fontSize } = useGameStore();
+  const { isEditMode, setEditMode, isScoreEditMode, setScoreEditMode, phase, setPhase, categories, resetGame, gameTitle, language, fontSize } = useGameStore();
 
   // Prevent hydration errors with simple mounted check
   const [mounted, setMounted] = useState(false);
@@ -97,17 +95,36 @@ export default function Home() {
         </div>
       )}
 
-      {/* Mode Switch (Bottom Right, Fixed on top of editor) */}
-      <div className="fixed bottom-4 right-4 z-[60] flex items-center gap-2 bg-black/60 p-2 rounded-full border border-white/10 backdrop-blur-sm hover:bg-black/80 transition-colors">
-        <Switch
-          checked={isEditMode}
-          onCheckedChange={setEditMode}
-          id="mode-switch"
-          className="data-[state=checked]:bg-yellow-400 data-[state=unchecked]:bg-blue-600"
-        />
-        <Label htmlFor="mode-switch" className="text-white font-bold text-xs cursor-pointer select-none flex items-center gap-1 min-w-[60px]">
-          {isEditMode ? <><Settings className="w-3 h-3" /> {t(language, 'edit')}</> : <><Play className="w-3 h-3" /> {t(language, 'play')}</>}
-        </Label>
+      {/* Toggle Buttons (Bottom Right) */}
+      <div className="fixed bottom-4 right-4 z-[60] flex items-center gap-1 bg-black/60 p-1 rounded-lg border border-white/10 backdrop-blur-sm">
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn(
+            "h-8 w-8 rounded transition-colors",
+            isScoreEditMode 
+              ? "bg-yellow-400 text-blue-900 hover:bg-yellow-500" 
+              : "text-white hover:bg-white/10"
+          )}
+          onClick={() => setScoreEditMode(!isScoreEditMode)}
+          title="Toggle Score Editing"
+        >
+          <BarChart3 className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn(
+            "h-8 w-8 rounded transition-colors",
+            isEditMode 
+              ? "bg-yellow-400 text-blue-900 hover:bg-yellow-500" 
+              : "text-white hover:bg-white/10"
+          )}
+          onClick={() => setEditMode(!isEditMode)}
+          title={isEditMode ? "Close Editor" : "Open Editor"}
+        >
+          <Edit2 className="w-4 h-4" />
+        </Button>
       </div>
 
       {/* Reset Button (Hidden usually, purely for debug or host) -> Maybe adding it near switch */}

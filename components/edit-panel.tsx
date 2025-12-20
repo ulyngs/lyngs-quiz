@@ -33,9 +33,7 @@ export function EditPanel() {
         gameTitle,
         setGameTitle,
         language,
-        setLanguage,
-        fontSize,
-        setFontSize
+        setLanguage
     } = useGameStore();
 
     const [width, setWidth] = useState(384);
@@ -103,11 +101,31 @@ export function EditPanel() {
             try {
                 const config = JSON.parse(event.target?.result as string);
                 if (config && config.categories && Array.isArray(config.categories)) {
+                    // Check for unsaved changes before loading
+                    const currentHash = JSON.stringify({
+                        categories,
+                        currencySymbol,
+                        finalCategory,
+                        finalQuestion,
+                        finalAnswer,
+                    });
+
+                    if (lastSavedHash && currentHash !== lastSavedHash) {
+                        const confirmed = window.confirm("You have unsaved changes to your current game board. Are you sure you want to load another game? Your current changes will be lost.");
+                        if (!confirmed) {
+                            e.target.value = "";
+                            return;
+                        }
+                    }
+
+                    // Load the game immediately
+                    loadGame(config);
+                    // Also add it to saved games
                     importGame(config);
                     // Set the Game Name input to the filename (without .json extension)
                     const nameFromFile = file.name.replace(/\.json$/i, '');
                     setSaveName(nameFromFile);
-                    showFeedback("Game imported successfully!");
+                    showFeedback("Game imported and loaded successfully!");
                 } else {
                     showFeedback("Invalid game file format", "error");
                 }
@@ -124,7 +142,8 @@ export function EditPanel() {
         const handleMouseMove = (e: MouseEvent) => {
             if (!isResizing) return;
             const newWidth = window.innerWidth - e.clientX;
-            if (newWidth >= 300 && newWidth <= 800) {
+            // Allow any width above minimum, but ensure it doesn't go negative or too small
+            if (newWidth >= 200) {
                 setWidth(newWidth);
             }
         };
@@ -216,13 +235,13 @@ export function EditPanel() {
                                         Save
                                     </Button>
                                 </div>
-                                <p className="text-[10px] text-muted-foreground -mt-2 px-1">
+                                <p className="text-xs text-muted-foreground -mt-2 px-1">
                                     Saves the current categories and questions as a reusable template.
                                 </p>
 
                                 {feedback && (
                                     <div className={cn(
-                                        "text-xs p-2 rounded text-center animate-in fade-in slide-in-from-top-1 duration-200",
+                                        "text-sm p-2 rounded text-center animate-in fade-in slide-in-from-top-1 duration-200",
                                         feedback.type === 'success' ? "bg-green-500/20 text-green-500 border border-green-500/50" : "bg-destructive/20 text-destructive border border-destructive/50"
                                     )}>
                                         {feedback.message}
@@ -232,7 +251,7 @@ export function EditPanel() {
                                 {sortedGames.length > 0 && (
                                     <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                                         <div className="flex items-center gap-2">
-                                            <Label className="text-[10px] uppercase text-muted-foreground font-bold">Saved Games</Label>
+                                            <Label className="text-xs uppercase text-muted-foreground font-bold">Saved Games</Label>
                                             <button
                                                 onClick={() => setSortBy(sortBy === 'date' ? 'name' : 'date')}
                                                 className={cn(
@@ -258,10 +277,10 @@ export function EditPanel() {
                                             >
                                                 {deletingGame === game.name ? (
                                                     <div className="flex items-center justify-between w-full animate-in fade-in slide-in-from-right-2 duration-300">
-                                                        <span className="font-bold text-destructive text-xs">Are you sure?</span>
+                                                        <span className="font-bold text-destructive text-sm">Are you sure?</span>
                                                         <div className="flex items-center gap-3">
                                                             <button
-                                                                className="text-[10px] text-muted-foreground hover:text-foreground underline underline-offset-2"
+                                                                className="text-xs! text-muted-foreground hover:text-foreground underline underline-offset-2"
                                                                 onClick={() => setDeletingGame(null)}
                                                             >
                                                                 Cancel
@@ -269,7 +288,7 @@ export function EditPanel() {
                                                             <Button
                                                                 size="sm"
                                                                 variant="destructive"
-                                                                className="h-7 px-3 text-[10px] font-bold"
+                                                                className="h-7 px-3 text-xs! font-bold"
                                                                 onClick={() => {
                                                                     deleteGame(game.name);
                                                                     setDeletingGame(null);
@@ -289,7 +308,7 @@ export function EditPanel() {
                                                         </span>
                                                         <div className="flex items-center">
                                                             {game.savedAt && (
-                                                                <span className="text-[10px] text-muted-foreground/60 group-hover:opacity-0 transition-opacity duration-200">
+                                                                <span className="text-xs text-muted-foreground/60 group-hover:opacity-0 transition-opacity duration-200">
                                                                     {new Date(game.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                                 </span>
                                                             )}
@@ -348,11 +367,11 @@ export function EditPanel() {
                                     </div>
                                 )}
 
-                                <div className="pt-2 border-t border-border/50">
+                                <div className="pt-2">
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        className="w-full text-xs"
+                                        className="w-full text-sm! hover:text-foreground"
                                         onClick={() => fileInputRef.current?.click()}
                                     >
                                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
@@ -379,34 +398,34 @@ export function EditPanel() {
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['settings'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
                         </button>
                         {!collapsedSections['settings'] && (
-                            <div className="space-y-4 mt-3 px-1 text-card-foreground text-base">
+                            <div className="space-y-4 mt-3 px-1 text-card-foreground text-lg">
                                 <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="game-title" className="text-base">{t(language, 'gameTitle')}</Label>
+                                    <Label htmlFor="game-title" className="text-lg">{t(language, 'gameTitle')}</Label>
                                     <Input
                                         id="game-title"
                                         value={gameTitle}
                                         onChange={(e) => setGameTitle(e.target.value)}
                                         placeholder="Oxfordy"
-                                        className="text-base"
+                                        className="text-lg!"
                                     />
                                 </div>
                                 <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="currency-symbol" className="text-base">{t(language, 'currencySymbol')}</Label>
+                                    <Label htmlFor="currency-symbol" className="text-lg">{t(language, 'currencySymbol')}</Label>
                                     <Input
                                         id="currency-symbol"
                                         value={currencySymbol}
                                         onChange={(e) => setCurrencySymbol(e.target.value)}
-                                        className="w-20 text-base"
+                                        className="w-20 text-lg!"
                                         placeholder="$"
                                     />
                                 </div>
                                 <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="language" className="text-base">{t(language, 'language')}</Label>
+                                    <Label htmlFor="language" className="text-lg">{t(language, 'language')}</Label>
                                     <div className="flex gap-2">
                                         <button
                                             onClick={() => setLanguage('en')}
                                             className={cn(
-                                                "flex-1 px-3 py-2 text-base rounded-md border transition-colors",
+                                                "flex-1 px-3 py-2 text-lg rounded-md border transition-colors",
                                                 language === 'en'
                                                     ? "bg-primary text-primary-foreground border-primary"
                                                     : "bg-background border-border hover:bg-muted hover:text-foreground"
@@ -417,7 +436,7 @@ export function EditPanel() {
                                         <button
                                             onClick={() => setLanguage('da')}
                                             className={cn(
-                                                "flex-1 px-3 py-2 text-base rounded-md border transition-colors",
+                                                "flex-1 px-3 py-2 text-lg rounded-md border transition-colors",
                                                 language === 'da'
                                                     ? "bg-primary text-primary-foreground border-primary"
                                                     : "bg-background border-border hover:bg-muted hover:text-foreground"
@@ -425,25 +444,6 @@ export function EditPanel() {
                                         >
                                             🇩🇰 {t(language, 'danish')}
                                         </button>
-                                    </div>
-                                </div>
-                                <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="font-size" className="text-base">{t(language, 'fontSize')}</Label>
-                                    <div className="grid grid-cols-4 gap-2">
-                                        {(['small', 'medium', 'large', 'extraLarge'] as const).map((size) => (
-                                            <button
-                                                key={size}
-                                                onClick={() => setFontSize(size)}
-                                                className={cn(
-                                                    "px-3 py-2 text-base rounded-md border transition-colors",
-                                                    fontSize === size
-                                                        ? "bg-primary text-primary-foreground border-primary"
-                                                        : "bg-background border-border hover:bg-muted hover:text-foreground"
-                                                )}
-                                            >
-                                                {t(language, size)}
-                                            </button>
-                                        ))}
                                     </div>
                                 </div>
                             </div>
@@ -462,11 +462,12 @@ export function EditPanel() {
                             <div className="space-y-2 mt-3 px-1">
                                 {categories.map((cat) => (
                                     <div key={cat.id} className="grid w-full items-center gap-1.5">
-                                        <Label htmlFor={`cat-${cat.id}`}>{t(language, 'title')}</Label>
+                                        <Label htmlFor={`cat-${cat.id}`} className="text-lg">{t(language, 'title')}</Label>
                                         <Input
                                             id={`cat-${cat.id}`}
                                             value={cat.title}
                                             onChange={(e) => updateCategoryTitle(cat.id, e.target.value)}
+                                            className="text-lg!"
                                         />
                                     </div>
                                 ))}
@@ -490,7 +491,7 @@ export function EditPanel() {
                                             <TabsTrigger
                                                 key={cat.id}
                                                 value={cat.id}
-                                                className="flex-1 min-w-0 text-xs px-2 truncate"
+                                                className="flex-1 min-w-0 text-sm px-2 truncate"
                                                 title={cat.title}
                                             >
                                                 <span className="truncate w-full block">{cat.title}</span>
@@ -501,20 +502,21 @@ export function EditPanel() {
                                         <TabsContent key={cat.id} value={cat.id} className="space-y-6 pt-4">
                                             {cat.questions.map(q => (
                                                 <Card key={q.id} className="p-3">
-                                                    <div className="font-bold text-sm text-muted-foreground mb-[-12px]">{currencySymbol}{q.points}</div>
+                                                    <div className="font-bold text-base text-muted-foreground mb-[-12px]">{currencySymbol}{q.points}</div>
                                                     <div className="space-y-1 mb-[-6px]">
-                                                        <Label>{t(language, 'question')}</Label>
+                                                        <Label className="text-lg">{t(language, 'question')}</Label>
                                                         <Textarea
                                                             value={q.question}
                                                             onChange={(e) => updateQuestion(cat.id, q.id, { question: e.target.value })}
-                                                            className="min-h-[30px]"
+                                                            className="min-h-[30px] text-lg!"
                                                         />
                                                     </div>
                                                     <div className="space-y-1">
-                                                        <Label>{t(language, 'answer')}</Label>
-                                                        <Input
+                                                        <Label className="text-lg">{t(language, 'answer')}</Label>
+                                                        <Textarea
                                                             value={q.answer}
                                                             onChange={(e) => updateQuestion(cat.id, q.id, { answer: e.target.value })}
+                                                            className="min-h-[30px] text-lg!"
                                                         />
                                                     </div>
                                                 </Card>
@@ -537,28 +539,30 @@ export function EditPanel() {
                         {!collapsedSections['final'] && (
                             <div className="space-y-4 mt-3 px-1">
                                 <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="final-cat">{t(language, 'category')}</Label>
+                                    <Label htmlFor="final-cat" className="text-lg">{t(language, 'category')}</Label>
                                     <Input
                                         id="final-cat"
                                         value={finalCategory}
                                         onChange={(e) => setFinalJeopardyData(e.target.value, finalQuestion, finalAnswer)}
+                                        className="text-lg!"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <Label htmlFor="final-q">{t(language, 'question')}</Label>
+                                    <Label htmlFor="final-q" className="text-lg">{t(language, 'question')}</Label>
                                     <Textarea
                                         id="final-q"
                                         value={finalQuestion}
                                         onChange={(e) => setFinalJeopardyData(finalCategory, e.target.value, finalAnswer)}
-                                        className="min-h-[60px]"
+                                        className="min-h-[60px] text-lg!"
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <Label htmlFor="final-a">{t(language, 'answer')}</Label>
-                                    <Input
+                                    <Label htmlFor="final-a" className="text-lg">{t(language, 'answer')}</Label>
+                                    <Textarea
                                         id="final-a"
                                         value={finalAnswer}
                                         onChange={(e) => setFinalJeopardyData(finalCategory, finalQuestion, e.target.value)}
+                                        className="min-h-[60px] text-lg!"
                                     />
                                 </div>
                             </div>
