@@ -14,7 +14,7 @@ import { Settings, Play, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
-  const { isEditMode, setEditMode, phase, setPhase, categories, resetGame } = useGameStore();
+  const { isEditMode, setEditMode, phase, setPhase, categories, resetGame, gameTitle } = useGameStore();
 
   // Prevent hydration errors with simple mounted check
   const [mounted, setMounted] = useState(false);
@@ -30,7 +30,7 @@ export default function Home() {
       {/* Top Bar */}
       <header className="p-4 flex justify-between items-center z-10 border-b border-white/10 bg-gradient-to-r from-blue-900 to-blue-950 backdrop-blur-md">
         <h1 className="text-3xl md:text-4xl font-display font-bold text-yellow-400 tracking-tighter drop-shadow-md">
-          OXFORDY!
+          {gameTitle.toUpperCase()}!
         </h1>
 
         <div className="flex items-center gap-4">
@@ -40,7 +40,7 @@ export default function Home() {
               className="border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-blue-900"
               onClick={() => setPhase('final-wager')}
             >
-              <Trophy className="mr-2 h-4 w-4" /> Go to Final Oxfordy
+              <Trophy className="mr-2 h-4 w-4" /> Go to Final {gameTitle}
             </Button>
           )}
           {phase !== 'intro' && phase !== 'play' && (
@@ -55,7 +55,7 @@ export default function Home() {
       <div className="flex-1 overflow-y-auto pb-32 pt-4">
         {phase === 'intro' ? (
           <div className="flex flex-col items-center justify-center h-[60vh] gap-8">
-            <h2 className="text-6xl font-display text-white font-bold animate-pulse text-center">Welcome to Oxfordy</h2>
+            <h2 className="text-6xl font-display text-white font-bold animate-pulse text-center">Welcome to {gameTitle}</h2>
             <Button size="lg" className="text-2xl px-12 py-8 bg-yellow-400 text-blue-900 hover:scale-110 transition-transform" onClick={() => setPhase('play')}>
               Start Game
             </Button>

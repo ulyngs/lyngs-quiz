@@ -48,10 +48,12 @@ interface GameState {
   finalAnswer: string;
   savedGames: GameConfig[];
   lastSavedHash: string;
+  gameTitle: string;
 
   // Actions
   setEditMode: (isEdit: boolean) => void;
   setCurrencySymbol: (symbol: string) => void;
+  setGameTitle: (title: string) => void;
   setPhase: (phase: GamePhase) => void;
   updateCategoryTitle: (categoryId: string, title: string) => void;
   updateQuestion: (categoryId: string, questionId: string, data: Partial<Question>) => void;
@@ -103,9 +105,11 @@ export const useGameStore = create<GameState>()(
       finalAnswer: 'The final answer.',
       savedGames: [],
       lastSavedHash: '',
+      gameTitle: 'Oxfordy',
 
       setEditMode: (isEdit) => set({ isEditMode: isEdit }),
       setCurrencySymbol: (symbol) => set({ currencySymbol: symbol }),
+      setGameTitle: (title) => set({ gameTitle: title }),
       setPhase: (phase) => set({ phase }),
 
       updateCategoryTitle: (id, title) =>

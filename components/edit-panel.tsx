@@ -27,7 +27,9 @@ export function EditPanel() {
         loadGame,
         deleteGame,
         importGame,
-        lastSavedHash
+        lastSavedHash,
+        gameTitle,
+        setGameTitle
     } = useGameStore();
 
     const [width, setWidth] = useState(384);
@@ -388,6 +390,15 @@ export function EditPanel() {
                     </button>
                     {!collapsedSections['settings'] && (
                         <div className="space-y-4 mt-3 px-1 text-card-foreground">
+                            <div className="grid w-full items-center gap-1.5">
+                                <Label htmlFor="game-title">Game Title</Label>
+                                <Input
+                                    id="game-title"
+                                    value={gameTitle}
+                                    onChange={(e) => setGameTitle(e.target.value)}
+                                    placeholder="Oxfordy"
+                                />
+                            </div>
                             <div className="grid w-full items-center gap-1.5">
                                 <Label htmlFor="currency-symbol">Currency Symbol</Label>
                                 <Input
