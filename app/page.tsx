@@ -12,15 +12,16 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Settings, Play, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/translations";
 
 export default function Home() {
-  const { isEditMode, setEditMode, phase, setPhase, categories, resetGame, gameTitle } = useGameStore();
+  const { isEditMode, setEditMode, phase, setPhase, categories, resetGame, gameTitle, language } = useGameStore();
 
   // Prevent hydration errors with simple mounted check
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  if (!mounted) return <div className="min-h-screen bg-blue-950 text-white flex items-center justify-center">Loading...</div>;
+  if (!mounted) return <div className="min-h-screen bg-blue-950 text-white flex items-center justify-center">{t(language, 'loading')}</div>;
 
   return (
     <main className={cn(
@@ -40,12 +41,12 @@ export default function Home() {
               className="border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-blue-900"
               onClick={() => setPhase('final-wager')}
             >
-              <Trophy className="mr-2 h-4 w-4" /> Go to Final {gameTitle}
+              <Trophy className="mr-2 h-4 w-4" /> {t(language, 'goToFinal')} {gameTitle}
             </Button>
           )}
           {phase !== 'intro' && phase !== 'play' && (
             <Button variant="ghost" className="text-white/50" onClick={() => setPhase('play')}>
-              Back to Board
+              {t(language, 'backToBoard')}
             </Button>
           )}
         </div>
@@ -55,9 +56,9 @@ export default function Home() {
       <div className="flex-1 overflow-y-auto pb-32 pt-4">
         {phase === 'intro' ? (
           <div className="flex flex-col items-center justify-center h-[60vh] gap-8">
-            <h2 className="text-6xl font-display text-white font-bold animate-pulse text-center">Welcome to {gameTitle}</h2>
+            <h2 className="text-6xl font-display text-white font-bold animate-pulse text-center">{t(language, 'welcomeTo')} {gameTitle}</h2>
             <Button size="lg" className="text-2xl px-12 py-8 bg-yellow-400 text-blue-900 hover:scale-110 transition-transform" onClick={() => setPhase('play')}>
-              Start Game
+              {t(language, 'startGame')}
             </Button>
           </div>
         ) : phase === 'play' ? (
@@ -81,13 +82,13 @@ export default function Home() {
           className="data-[state=checked]:bg-yellow-400 data-[state=unchecked]:bg-blue-600"
         />
         <Label htmlFor="mode-switch" className="text-white font-bold text-xs cursor-pointer select-none flex items-center gap-1 min-w-[60px]">
-          {isEditMode ? <><Settings className="w-3 h-3" /> EDIT</> : <><Play className="w-3 h-3" /> PLAY</>}
+          {isEditMode ? <><Settings className="w-3 h-3" /> {t(language, 'edit')}</> : <><Play className="w-3 h-3" /> {t(language, 'play')}</>}
         </Label>
       </div>
 
       {/* Reset Button (Hidden usually, purely for debug or host) -> Maybe adding it near switch */}
       <div className="fixed top-4 left-4 opacity-0 hover:opacity-100 transition-opacity">
-        <Button variant="ghost" size="sm" onClick={resetGame} className="text-red-500 text-xs">Reset All</Button>
+        <Button variant="ghost" size="sm" onClick={resetGame} className="text-red-500 text-xs">{t(language, 'resetAll')}</Button>
       </div>
 
     </main>

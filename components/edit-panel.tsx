@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { Language, t } from "@/lib/translations";
 
 export function EditPanel() {
     const {
@@ -16,6 +17,7 @@ export function EditPanel() {
         updateCategoryTitle,
         updateQuestion,
         isEditMode,
+        setEditMode,
         currencySymbol,
         setCurrencySymbol,
         finalCategory,
@@ -29,7 +31,9 @@ export function EditPanel() {
         importGame,
         lastSavedHash,
         gameTitle,
-        setGameTitle
+        setGameTitle,
+        language,
+        setLanguage
     } = useGameStore();
 
     const [width, setWidth] = useState(384);
@@ -166,368 +170,402 @@ export function EditPanel() {
     if (!isEditMode) return null;
 
     return (
-        <div
-            ref={sidebarRef}
-            className="fixed top-0 right-0 h-full bg-card border-l border-border shadow-xl p-4 overflow-y-auto z-50 transition-all duration-75 ease-linear"
-            style={{ width: `${width}px` }}
-        >
+        <>
+            {/* Backdrop overlay - click to close */}
             <div
-                className="absolute top-0 left-0 w-1.5 h-full cursor-w-resize hover:bg-yellow-400/50 active:bg-yellow-400 group flex flex-col justify-center items-center"
-                onMouseDown={() => setIsResizing(true)}
+                className="fixed inset-0 bg-black/20 z-40"
+                onClick={() => setEditMode(false)}
+            />
+            <div
+                ref={sidebarRef}
+                className="fixed top-0 right-0 h-full bg-card border-l border-border shadow-xl p-4 overflow-y-auto z-50 transition-all duration-75 ease-linear"
+                style={{ width: `${width}px` }}
             >
-                <div className="h-8 w-1 bg-border rounded group-hover:bg-yellow-400/80 mb-1" />
-                <div className="h-8 w-1 bg-border rounded group-hover:bg-yellow-400/80" />
-            </div>
+                <div
+                    className="fixed top-0 left-0 w-1.5 h-screen cursor-w-resize hover:bg-yellow-400/50 active:bg-yellow-400 z-[51]"
+                    style={{ left: `calc(100vw - ${width}px)` }}
+                    onMouseDown={() => setIsResizing(true)}
+                >
+                    <div className="fixed top-1/2 -translate-y-1/2 h-12 w-1 bg-border rounded hover:bg-yellow-400/80" style={{ left: `calc(100vw - ${width}px + 2px)` }} />
+                </div>
 
-            <h2 className="text-2xl font-bold font-display mb-4 text-primary ml-2">Game Editor</h2>
+                <h2 className="text-2xl font-bold font-display mb-4 text-primary ml-2">Game Editor</h2>
 
-            <div className="space-y-6 ml-2">
-                <section className="bg-muted/30 p-2 rounded-lg border border-border/50">
-                    <button
-                        onClick={() => toggleSection('save-restore')}
-                        className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
-                    >
-                        <div className="flex items-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg>
-                            Save & Restore
-                        </div>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['save-restore'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
-                    </button>
-
-                    {!collapsedSections['save-restore'] && (
-                        <div className="space-y-4 mt-3 px-1">
-                            <div className="flex gap-2">
-                                <Input
-                                    placeholder="Game Name"
-                                    value={saveName}
-                                    onChange={(e) => setSaveName(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter' && saveName.trim()) {
-                                            const name = saveName.trim();
-                                            saveGame(name);
-                                            setRecentlySaved(name);
-                                            setTimeout(() => setRecentlySaved(null), 3000);
-                                        }
-                                    }}
-                                    className="h-9"
-                                />
-                                <Button
-                                    size="sm"
-                                    disabled={!saveName.trim()}
-                                    onClick={() => {
-                                        if (saveName.trim()) {
-                                            const name = saveName.trim();
-                                            saveGame(name);
-                                            setRecentlySaved(name);
-                                            setTimeout(() => setRecentlySaved(null), 3000);
-                                        }
-                                    }}
-                                >
-                                    Save
-                                </Button>
+                <div className="space-y-6 ml-2">
+                    <section className="bg-muted/30 p-2 rounded-lg border border-border/50">
+                        <button
+                            onClick={() => toggleSection('save-restore')}
+                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
+                        >
+                            <div className="flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg>
+                                Save & Restore
                             </div>
-                            <p className="text-[10px] text-muted-foreground -mt-2 px-1">
-                                Saves the current categories and questions as a reusable template.
-                            </p>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['save-restore'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
+                        </button>
 
-                            {feedback && (
-                                <div className={cn(
-                                    "text-xs p-2 rounded text-center animate-in fade-in slide-in-from-top-1 duration-200",
-                                    feedback.type === 'success' ? "bg-green-500/20 text-green-500 border border-green-500/50" : "bg-destructive/20 text-destructive border border-destructive/50"
-                                )}>
-                                    {feedback.message}
+                        {!collapsedSections['save-restore'] && (
+                            <div className="space-y-4 mt-3 px-1">
+                                <div className="flex gap-2">
+                                    <Input
+                                        placeholder="Game Name"
+                                        value={saveName}
+                                        onChange={(e) => setSaveName(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' && saveName.trim()) {
+                                                const name = saveName.trim();
+                                                saveGame(name);
+                                                setRecentlySaved(name);
+                                                setTimeout(() => setRecentlySaved(null), 3000);
+                                            }
+                                        }}
+                                        className="h-9"
+                                    />
+                                    <Button
+                                        size="sm"
+                                        disabled={!saveName.trim()}
+                                        onClick={() => {
+                                            if (saveName.trim()) {
+                                                const name = saveName.trim();
+                                                saveGame(name);
+                                                setRecentlySaved(name);
+                                                setTimeout(() => setRecentlySaved(null), 3000);
+                                            }
+                                        }}
+                                    >
+                                        Save
+                                    </Button>
                                 </div>
-                            )}
+                                <p className="text-[10px] text-muted-foreground -mt-2 px-1">
+                                    Saves the current categories and questions as a reusable template.
+                                </p>
 
-                            {sortedGames.length > 0 && (
-                                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                                    <div className="flex items-center gap-2">
-                                        <Label className="text-[10px] uppercase text-muted-foreground font-bold">Saved Games</Label>
-                                        <button
-                                            onClick={() => setSortBy(sortBy === 'date' ? 'name' : 'date')}
-                                            className={cn(
-                                                "p-1 rounded transition-colors border border-transparent",
-                                                sortBy === 'name' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted border-border"
-                                            )}
-                                            title={sortBy === 'name' ? "Sorted Alphabetically" : "Sort Alphabetically"}
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-down-a-z"><path d="m3 16 4 4 4-4" /><path d="M7 20V4" /><path d="M15 4h5l-5 6h5" /><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20" /><path d="M15 18h5" /></svg>
-                                        </button>
+                                {feedback && (
+                                    <div className={cn(
+                                        "text-xs p-2 rounded text-center animate-in fade-in slide-in-from-top-1 duration-200",
+                                        feedback.type === 'success' ? "bg-green-500/20 text-green-500 border border-green-500/50" : "bg-destructive/20 text-destructive border border-destructive/50"
+                                    )}>
+                                        {feedback.message}
                                     </div>
-                                    {sortedGames.map((game) => (
-                                        <div
-                                            key={game.name}
-                                            className={cn(
-                                                "flex items-center justify-between p-2 rounded border text-sm group relative min-h-10 transition-all duration-500",
-                                                recentlySaved === game.name
-                                                    ? "bg-green-500/20 border-green-500 shadow-[0_0_10px_rgba(34,197,94,0.3)]"
-                                                    : deletingGame === game.name
-                                                        ? "bg-destructive/10 border-destructive shadow-[0_0_10px_rgba(239,68,68,0.2)]"
-                                                        : "bg-card border-border"
-                                            )}
-                                        >
-                                            {deletingGame === game.name ? (
-                                                <div className="flex items-center justify-between w-full animate-in fade-in slide-in-from-right-2 duration-300">
-                                                    <span className="font-bold text-destructive text-xs">Are you sure?</span>
-                                                    <div className="flex items-center gap-3">
-                                                        <button
-                                                            className="text-[10px] text-muted-foreground hover:text-foreground underline underline-offset-2"
-                                                            onClick={() => setDeletingGame(null)}
-                                                        >
-                                                            Cancel
-                                                        </button>
-                                                        <Button
-                                                            size="sm"
-                                                            variant="destructive"
-                                                            className="h-7 px-3 text-[10px] font-bold"
-                                                            onClick={() => {
-                                                                deleteGame(game.name);
-                                                                setDeletingGame(null);
-                                                            }}
-                                                        >
-                                                            Delete Forever
-                                                        </Button>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <>
-                                                    <span
-                                                        className="truncate font-medium flex-1"
-                                                        title={game.name}
-                                                    >
-                                                        {game.name}
-                                                    </span>
-                                                    <div className="flex items-center">
-                                                        {game.savedAt && (
-                                                            <span className="text-[10px] text-muted-foreground/60 group-hover:opacity-0 transition-opacity duration-200">
-                                                                {new Date(game.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                                            </span>
-                                                        )}
+                                )}
 
-                                                        <div className="flex gap-1 absolute right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-card">
+                                {sortedGames.length > 0 && (
+                                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                        <div className="flex items-center gap-2">
+                                            <Label className="text-[10px] uppercase text-muted-foreground font-bold">Saved Games</Label>
+                                            <button
+                                                onClick={() => setSortBy(sortBy === 'date' ? 'name' : 'date')}
+                                                className={cn(
+                                                    "p-1 rounded transition-colors border border-transparent",
+                                                    sortBy === 'name' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted border-border"
+                                                )}
+                                                title={sortBy === 'name' ? "Sorted Alphabetically" : "Sort Alphabetically"}
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-down-a-z"><path d="m3 16 4 4 4-4" /><path d="M7 20V4" /><path d="M15 4h5l-5 6h5" /><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20" /><path d="M15 18h5" /></svg>
+                                            </button>
+                                        </div>
+                                        {sortedGames.map((game) => (
+                                            <div
+                                                key={game.name}
+                                                className={cn(
+                                                    "flex items-center justify-between p-2 rounded border text-sm group relative min-h-10 transition-all duration-500",
+                                                    recentlySaved === game.name
+                                                        ? "bg-green-500/20 border-green-500 shadow-[0_0_10px_rgba(34,197,94,0.3)]"
+                                                        : deletingGame === game.name
+                                                            ? "bg-destructive/10 border-destructive shadow-[0_0_10px_rgba(239,68,68,0.2)]"
+                                                            : "bg-card border-border"
+                                                )}
+                                            >
+                                                {deletingGame === game.name ? (
+                                                    <div className="flex items-center justify-between w-full animate-in fade-in slide-in-from-right-2 duration-300">
+                                                        <span className="font-bold text-destructive text-xs">Are you sure?</span>
+                                                        <div className="flex items-center gap-3">
+                                                            <button
+                                                                className="text-[10px] text-muted-foreground hover:text-foreground underline underline-offset-2"
+                                                                onClick={() => setDeletingGame(null)}
+                                                            >
+                                                                Cancel
+                                                            </button>
                                                             <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                className="h-7 w-7 text-green-500"
-                                                                title="Restore"
+                                                                size="sm"
+                                                                variant="destructive"
+                                                                className="h-7 px-3 text-[10px] font-bold"
                                                                 onClick={() => {
-                                                                    const currentHash = JSON.stringify({
-                                                                        categories,
-                                                                        currencySymbol,
-                                                                        finalCategory,
-                                                                        finalQuestion,
-                                                                        finalAnswer,
-                                                                    });
-
-                                                                    if (lastSavedHash && currentHash !== lastSavedHash) {
-                                                                        const confirmed = window.confirm("You have unsaved changes to your current game board. Are you sure you want to load another game? Your current changes will be lost.");
-                                                                        if (!confirmed) return;
-                                                                    }
-
-                                                                    loadGame(game);
-                                                                    setSaveName(game.name);
-                                                                    showFeedback(`Loaded "${game.name}"`);
+                                                                    deleteGame(game.name);
+                                                                    setDeletingGame(null);
                                                                 }}
                                                             >
-                                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-archive-restore"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h2" /><path d="M20 8v11a2 2 0 0 1-2 2h-2" /><path d="m9 15 3-3 3 3" /><path d="M12 12v9" /></svg>
-                                                            </Button>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                className="h-7 w-7 text-blue-500"
-                                                                title="Export"
-                                                                onClick={() => exportGame(game)}
-                                                            >
-                                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
-                                                            </Button>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                className="h-7 w-7 text-destructive"
-                                                                title="Delete"
-                                                                onClick={() => setDeletingGame(game.name)}
-                                                            >
-                                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+                                                                Delete Forever
                                                             </Button>
                                                         </div>
                                                     </div>
-                                                </>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
+                                                ) : (
+                                                    <>
+                                                        <span
+                                                            className="truncate font-medium flex-1"
+                                                            title={game.name}
+                                                        >
+                                                            {game.name}
+                                                        </span>
+                                                        <div className="flex items-center">
+                                                            {game.savedAt && (
+                                                                <span className="text-[10px] text-muted-foreground/60 group-hover:opacity-0 transition-opacity duration-200">
+                                                                    {new Date(game.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                                </span>
+                                                            )}
 
-                            <div className="pt-2 border-t border-border/50">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="w-full text-xs"
-                                    onClick={() => fileInputRef.current?.click()}
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
-                                    Import from File
-                                </Button>
-                                <input
-                                    type="file"
-                                    ref={fileInputRef}
-                                    className="hidden"
-                                    accept=".json"
-                                    onChange={handleImport}
-                                />
-                            </div>
-                        </div>
-                    )}
-                </section>
+                                                            <div className="flex gap-1 absolute right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-card">
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    className="h-7 w-7 text-green-500"
+                                                                    title="Restore"
+                                                                    onClick={() => {
+                                                                        const currentHash = JSON.stringify({
+                                                                            categories,
+                                                                            currencySymbol,
+                                                                            finalCategory,
+                                                                            finalQuestion,
+                                                                            finalAnswer,
+                                                                        });
 
-                <section className="bg-muted/10 p-2 rounded-lg border border-border/30">
-                    <button
-                        onClick={() => toggleSection('settings')}
-                        className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
-                    >
-                        Settings
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['settings'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
-                    </button>
-                    {!collapsedSections['settings'] && (
-                        <div className="space-y-4 mt-3 px-1 text-card-foreground">
-                            <div className="grid w-full items-center gap-1.5">
-                                <Label htmlFor="game-title">Game Title</Label>
-                                <Input
-                                    id="game-title"
-                                    value={gameTitle}
-                                    onChange={(e) => setGameTitle(e.target.value)}
-                                    placeholder="Oxfordy"
-                                />
-                            </div>
-                            <div className="grid w-full items-center gap-1.5">
-                                <Label htmlFor="currency-symbol">Currency Symbol</Label>
-                                <Input
-                                    id="currency-symbol"
-                                    value={currencySymbol}
-                                    onChange={(e) => setCurrencySymbol(e.target.value)}
-                                    className="w-20"
-                                    placeholder="$"
-                                />
-                            </div>
-                        </div>
-                    )}
-                </section>
+                                                                        if (lastSavedHash && currentHash !== lastSavedHash) {
+                                                                            const confirmed = window.confirm("You have unsaved changes to your current game board. Are you sure you want to load another game? Your current changes will be lost.");
+                                                                            if (!confirmed) return;
+                                                                        }
 
-                <section className="bg-muted/10 p-2 rounded-lg border border-border/30">
-                    <button
-                        onClick={() => toggleSection('categories')}
-                        className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
-                    >
-                        Categories
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['categories'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
-                    </button>
-                    {!collapsedSections['categories'] && (
-                        <div className="space-y-2 mt-3 px-1">
-                            {categories.map((cat) => (
-                                <div key={cat.id} className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor={`cat-${cat.id}`}>Title</Label>
-                                    <Input
-                                        id={`cat-${cat.id}`}
-                                        value={cat.title}
-                                        onChange={(e) => updateCategoryTitle(cat.id, e.target.value)}
+                                                                        loadGame(game);
+                                                                        setSaveName(game.name);
+                                                                        showFeedback(`Loaded "${game.name}"`);
+                                                                    }}
+                                                                >
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-archive-restore"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h2" /><path d="M20 8v11a2 2 0 0 1-2 2h-2" /><path d="m9 15 3-3 3 3" /><path d="M12 12v9" /></svg>
+                                                                </Button>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    className="h-7 w-7 text-blue-500"
+                                                                    title="Export"
+                                                                    onClick={() => exportGame(game)}
+                                                                >
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
+                                                                </Button>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    className="h-7 w-7 text-destructive"
+                                                                    title="Delete"
+                                                                    onClick={() => setDeletingGame(game.name)}
+                                                                >
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+                                                                </Button>
+                                                            </div>
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                <div className="pt-2 border-t border-border/50">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="w-full text-xs"
+                                        onClick={() => fileInputRef.current?.click()}
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
+                                        Import from File
+                                    </Button>
+                                    <input
+                                        type="file"
+                                        ref={fileInputRef}
+                                        className="hidden"
+                                        accept=".json"
+                                        onChange={handleImport}
                                     />
                                 </div>
-                            ))}
-                        </div>
-                    )}
-                </section>
+                            </div>
+                        )}
+                    </section>
 
-                <section className="bg-muted/10 p-2 rounded-lg border border-border/30">
-                    <button
-                        onClick={() => toggleSection('questions')}
-                        className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
-                    >
-                        Questions
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['questions'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
-                    </button>
-                    {!collapsedSections['questions'] && (
-                        <div className="mt-3">
-                            <Tabs defaultValue={categories[0].id}>
-                                <TabsList className="w-full flex h-auto p-1">
-                                    {categories.map(cat => (
-                                        <TabsTrigger
-                                            key={cat.id}
-                                            value={cat.id}
-                                            className="flex-1 min-w-0 text-xs px-2 truncate"
-                                            title={cat.title}
+                    <section className="bg-muted/10 p-2 rounded-lg border border-border/30">
+                        <button
+                            onClick={() => toggleSection('settings')}
+                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
+                        >
+                            {t(language, 'settings')}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['settings'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
+                        </button>
+                        {!collapsedSections['settings'] && (
+                            <div className="space-y-4 mt-3 px-1 text-card-foreground">
+                                <div className="grid w-full items-center gap-1.5">
+                                    <Label htmlFor="game-title">{t(language, 'gameTitle')}</Label>
+                                    <Input
+                                        id="game-title"
+                                        value={gameTitle}
+                                        onChange={(e) => setGameTitle(e.target.value)}
+                                        placeholder="Oxfordy"
+                                    />
+                                </div>
+                                <div className="grid w-full items-center gap-1.5">
+                                    <Label htmlFor="currency-symbol">{t(language, 'currencySymbol')}</Label>
+                                    <Input
+                                        id="currency-symbol"
+                                        value={currencySymbol}
+                                        onChange={(e) => setCurrencySymbol(e.target.value)}
+                                        className="w-20"
+                                        placeholder="$"
+                                    />
+                                </div>
+                                <div className="grid w-full items-center gap-1.5">
+                                    <Label htmlFor="language">{t(language, 'language')}</Label>
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => setLanguage('en')}
+                                            className={cn(
+                                                "flex-1 px-3 py-2 text-sm rounded-md border transition-colors",
+                                                language === 'en'
+                                                    ? "bg-primary text-primary-foreground border-primary"
+                                                    : "bg-background border-border hover:bg-muted hover:text-foreground"
+                                            )}
                                         >
-                                            <span className="truncate w-full block">{cat.title}</span>
-                                        </TabsTrigger>
-                                    ))}
-                                </TabsList>
-                                {categories.map(cat => (
-                                    <TabsContent key={cat.id} value={cat.id} className="space-y-4 pt-4">
-                                        {cat.questions.map(q => (
-                                            <Card key={q.id} className="p-3 space-y-2">
-                                                <div className="font-bold text-sm text-muted-foreground">{currencySymbol}{q.points}</div>
-                                                <div className="space-y-1">
-                                                    <Label>Question</Label>
-                                                    <Textarea
-                                                        value={q.question}
-                                                        onChange={(e) => updateQuestion(cat.id, q.id, { question: e.target.value })}
-                                                        className="min-h-[60px]"
-                                                    />
-                                                </div>
-                                                <div className="space-y-1">
-                                                    <Label>Answer</Label>
-                                                    <Input
-                                                        value={q.answer}
-                                                        onChange={(e) => updateQuestion(cat.id, q.id, { answer: e.target.value })}
-                                                    />
-                                                </div>
-                                            </Card>
-                                        ))}
-                                    </TabsContent>
-                                ))}
-                            </Tabs>
-                        </div>
-                    )}
-                </section>
+                                            🇬🇧 {t(language, 'english')}
+                                        </button>
+                                        <button
+                                            onClick={() => setLanguage('da')}
+                                            className={cn(
+                                                "flex-1 px-3 py-2 text-sm rounded-md border transition-colors",
+                                                language === 'da'
+                                                    ? "bg-primary text-primary-foreground border-primary"
+                                                    : "bg-background border-border hover:bg-muted hover:text-foreground"
+                                            )}
+                                        >
+                                            🇩🇰 {t(language, 'danish')}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </section>
 
-                <section className="bg-muted/20 p-2 rounded-lg border border-border/40 pb-4">
-                    <button
-                        onClick={() => toggleSection('final')}
-                        className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
-                    >
-                        Final Jeopardy
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['final'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
-                    </button>
-                    {!collapsedSections['final'] && (
-                        <div className="space-y-4 mt-3 px-1">
-                            <div className="grid w-full items-center gap-1.5">
-                                <Label htmlFor="final-cat">Category</Label>
-                                <Input
-                                    id="final-cat"
-                                    value={finalCategory}
-                                    onChange={(e) => setFinalJeopardyData(e.target.value, finalQuestion, finalAnswer)}
-                                />
+                    <section className="bg-muted/10 p-2 rounded-lg border border-border/30">
+                        <button
+                            onClick={() => toggleSection('categories')}
+                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
+                        >
+                            {t(language, 'categories')}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['categories'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
+                        </button>
+                        {!collapsedSections['categories'] && (
+                            <div className="space-y-2 mt-3 px-1">
+                                {categories.map((cat) => (
+                                    <div key={cat.id} className="grid w-full items-center gap-1.5">
+                                        <Label htmlFor={`cat-${cat.id}`}>{t(language, 'title')}</Label>
+                                        <Input
+                                            id={`cat-${cat.id}`}
+                                            value={cat.title}
+                                            onChange={(e) => updateCategoryTitle(cat.id, e.target.value)}
+                                        />
+                                    </div>
+                                ))}
                             </div>
-                            <div className="space-y-1">
-                                <Label htmlFor="final-q">Question</Label>
-                                <Textarea
-                                    id="final-q"
-                                    value={finalQuestion}
-                                    onChange={(e) => setFinalJeopardyData(finalCategory, e.target.value, finalAnswer)}
-                                    className="min-h-[60px]"
-                                />
+                        )}
+                    </section>
+
+                    <section className="bg-muted/10 p-2 rounded-lg border border-border/30">
+                        <button
+                            onClick={() => toggleSection('questions')}
+                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
+                        >
+                            {t(language, 'questions')}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['questions'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
+                        </button>
+                        {!collapsedSections['questions'] && (
+                            <div className="mt-3">
+                                <Tabs defaultValue={categories[0].id}>
+                                    <TabsList className="w-full flex h-auto p-1">
+                                        {categories.map(cat => (
+                                            <TabsTrigger
+                                                key={cat.id}
+                                                value={cat.id}
+                                                className="flex-1 min-w-0 text-xs px-2 truncate"
+                                                title={cat.title}
+                                            >
+                                                <span className="truncate w-full block">{cat.title}</span>
+                                            </TabsTrigger>
+                                        ))}
+                                    </TabsList>
+                                    {categories.map(cat => (
+                                        <TabsContent key={cat.id} value={cat.id} className="space-y-4 pt-4">
+                                            {cat.questions.map(q => (
+                                                <Card key={q.id} className="p-3 space-y-2">
+                                                    <div className="font-bold text-sm text-muted-foreground">{currencySymbol}{q.points}</div>
+                                                    <div className="space-y-1">
+                                                        <Label>{t(language, 'question')}</Label>
+                                                        <Textarea
+                                                            value={q.question}
+                                                            onChange={(e) => updateQuestion(cat.id, q.id, { question: e.target.value })}
+                                                            className="min-h-[60px]"
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <Label>{t(language, 'answer')}</Label>
+                                                        <Input
+                                                            value={q.answer}
+                                                            onChange={(e) => updateQuestion(cat.id, q.id, { answer: e.target.value })}
+                                                        />
+                                                    </div>
+                                                </Card>
+                                            ))}
+                                        </TabsContent>
+                                    ))}
+                                </Tabs>
                             </div>
-                            <div className="space-y-1">
-                                <Label htmlFor="final-a">Answer</Label>
-                                <Input
-                                    id="final-a"
-                                    value={finalAnswer}
-                                    onChange={(e) => setFinalJeopardyData(finalCategory, finalQuestion, e.target.value)}
-                                />
+                        )}
+                    </section>
+
+                    <section className="bg-muted/20 p-2 rounded-lg border border-border/40 pb-4">
+                        <button
+                            onClick={() => toggleSection('final')}
+                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
+                        >
+                            {t(language, 'finalJeopardy')}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['final'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
+                        </button>
+                        {!collapsedSections['final'] && (
+                            <div className="space-y-4 mt-3 px-1">
+                                <div className="grid w-full items-center gap-1.5">
+                                    <Label htmlFor="final-cat">{t(language, 'category')}</Label>
+                                    <Input
+                                        id="final-cat"
+                                        value={finalCategory}
+                                        onChange={(e) => setFinalJeopardyData(e.target.value, finalQuestion, finalAnswer)}
+                                    />
+                                </div>
+                                <div className="space-y-1">
+                                    <Label htmlFor="final-q">{t(language, 'question')}</Label>
+                                    <Textarea
+                                        id="final-q"
+                                        value={finalQuestion}
+                                        onChange={(e) => setFinalJeopardyData(finalCategory, e.target.value, finalAnswer)}
+                                        className="min-h-[60px]"
+                                    />
+                                </div>
+                                <div className="space-y-1">
+                                    <Label htmlFor="final-a">{t(language, 'answer')}</Label>
+                                    <Input
+                                        id="final-a"
+                                        value={finalAnswer}
+                                        onChange={(e) => setFinalJeopardyData(finalCategory, finalQuestion, e.target.value)}
+                                    />
+                                </div>
                             </div>
-                        </div>
-                    )}
-                </section>
+                        )}
+                    </section>
+                </div>
             </div>
-        </div>
+        </>
     );
 }

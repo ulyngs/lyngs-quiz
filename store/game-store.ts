@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { Language } from '@/lib/translations';
 
 export type GamePhase = 'intro' | 'play' | 'final-wager' | 'final-question' | 'final-scoring';
 
@@ -49,11 +50,13 @@ interface GameState {
   savedGames: GameConfig[];
   lastSavedHash: string;
   gameTitle: string;
+  language: Language;
 
   // Actions
   setEditMode: (isEdit: boolean) => void;
   setCurrencySymbol: (symbol: string) => void;
   setGameTitle: (title: string) => void;
+  setLanguage: (language: Language) => void;
   setPhase: (phase: GamePhase) => void;
   updateCategoryTitle: (categoryId: string, title: string) => void;
   updateQuestion: (categoryId: string, questionId: string, data: Partial<Question>) => void;
@@ -106,10 +109,12 @@ export const useGameStore = create<GameState>()(
       savedGames: [],
       lastSavedHash: '',
       gameTitle: 'Oxfordy',
+      language: 'en',
 
       setEditMode: (isEdit) => set({ isEditMode: isEdit }),
       setCurrencySymbol: (symbol) => set({ currencySymbol: symbol }),
       setGameTitle: (title) => set({ gameTitle: title }),
+      setLanguage: (language) => set({ language }),
       setPhase: (phase) => set({ phase }),
 
       updateCategoryTitle: (id, title) =>

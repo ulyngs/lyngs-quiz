@@ -1,0 +1,142 @@
+export type Language = 'en' | 'da';
+
+export const translations = {
+    en: {
+        // Game phases and buttons
+        welcomeTo: 'Welcome to',
+        startGame: 'Start Game',
+        finalJeopardy: 'Final Jeopardy',
+        goToFinal: 'Go to Final',
+        placeWagers: 'Place Wagers',
+        revealQuestion: 'Reveal Question',
+        revealAnswer: 'Reveal Answer',
+        scoreAnswers: 'Score Answers',
+        playAgain: 'Play Again',
+        correct: 'Correct',
+        incorrect: 'Incorrect',
+        showAnswer: 'Show Answer',
+        backToBoard: 'Back to Board',
+        loading: 'Loading...',
+        edit: 'EDIT',
+        play: 'PLAY',
+        resetAll: 'Reset All',
+
+        // Editor panel
+        gameEditor: 'Game Editor',
+        saveRestore: 'Save & Restore',
+        settings: 'Settings',
+        categories: 'Categories',
+        questions: 'Questions',
+        question: 'Question',
+        answer: 'Answer',
+        title: 'Title',
+        gameTitle: 'Game Title',
+        currencySymbol: 'Currency Symbol',
+        language: 'Language',
+        english: 'English',
+        danish: 'Danish',
+
+        // Save/Load
+        gameName: 'Game Name',
+        save: 'Save',
+        savedGames: 'Saved Games',
+        restore: 'Restore',
+        export: 'Export',
+        delete: 'Delete',
+        importFromFile: 'Import from File',
+        areYouSure: 'Are you sure?',
+        cancel: 'Cancel',
+        deleteForever: 'Delete Forever',
+        exported: 'Exported',
+        loaded: 'Loaded',
+        gameImportedSuccessfully: 'Game imported successfully!',
+        invalidGameFileFormat: 'Invalid game file format',
+        failedToParseGameFile: 'Failed to parse game file',
+        failedToExportGame: 'Failed to export game',
+        unsavedChangesWarning: 'You have unsaved changes to your current game board. Are you sure you want to load another game? Your current changes will be lost.',
+        savesCurrentTemplateInfo: 'Saves the current categories and questions as a reusable template.',
+
+        // Teams
+        team: 'Team',
+        wager: 'Wager',
+        score: 'Score',
+
+        // Daily Double
+        dailyDouble: 'Daily Double!',
+
+        // Final Jeopardy
+        category: 'Category',
+    },
+    da: {
+        // Game phases and buttons
+        welcomeTo: 'Velkommen til',
+        startGame: 'Start Spil',
+        finalJeopardy: 'Finalen',
+        goToFinal: 'Gå til Finalen',
+        placeWagers: 'Placér Indsatser',
+        revealQuestion: 'Vis Spørgsmål',
+        revealAnswer: 'Vis Svar',
+        scoreAnswers: 'Bedøm Svar',
+        playAgain: 'Spil Igen',
+        correct: 'Rigtigt',
+        incorrect: 'Forkert',
+        showAnswer: 'Vis Svar',
+        backToBoard: 'Tilbage til Tavlen',
+        loading: 'Indlæser...',
+        edit: 'REDIGER',
+        play: 'SPIL',
+        resetAll: 'Nulstil Alt',
+
+        // Editor panel
+        gameEditor: 'Spilredigering',
+        saveRestore: 'Gem & Gendan',
+        settings: 'Indstillinger',
+        categories: 'Kategorier',
+        questions: 'Spørgsmål',
+        question: 'Spørgsmål',
+        answer: 'Svar',
+        title: 'Titel',
+        gameTitle: 'Spiltitel',
+        currencySymbol: 'Valutasymbol',
+        language: 'Sprog',
+        english: 'Engelsk',
+        danish: 'Dansk',
+
+        // Save/Load
+        gameName: 'Spilnavn',
+        save: 'Gem',
+        savedGames: 'Gemte Spil',
+        restore: 'Gendan',
+        export: 'Eksportér',
+        delete: 'Slet',
+        importFromFile: 'Importér fra Fil',
+        areYouSure: 'Er du sikker?',
+        cancel: 'Annuller',
+        deleteForever: 'Slet for Altid',
+        exported: 'Eksporteret',
+        loaded: 'Indlæst',
+        gameImportedSuccessfully: 'Spil importeret!',
+        invalidGameFileFormat: 'Ugyldigt filformat',
+        failedToParseGameFile: 'Kunne ikke læse spilfilen',
+        failedToExportGame: 'Kunne ikke eksportere spil',
+        unsavedChangesWarning: 'Du har ikke-gemte ændringer. Er du sikker på, at du vil indlæse et andet spil? Dine nuværende ændringer vil gå tabt.',
+        savesCurrentTemplateInfo: 'Gemmer de nuværende kategorier og spørgsmål som en genanvendelig skabelon.',
+
+        // Teams
+        team: 'Hold',
+        wager: 'Indsats',
+        score: 'Point',
+
+        // Daily Double
+        dailyDouble: 'Dagens Dobbelt!',
+
+        // Final Jeopardy
+        category: 'Kategori',
+    }
+} as const;
+
+export type TranslationKey = keyof typeof translations.en;
+
+export function t(language: Language, key: TranslationKey): string {
+    return translations[language][key];
+}
