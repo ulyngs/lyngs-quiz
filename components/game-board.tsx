@@ -1,0 +1,50 @@
+"use client";
+
+import { useGameStore } from "@/store/game-store";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+
+export function GameBoard() {
+    const { categories, setCurrentQuestion, teams, currencySymbol } = useGameStore();
+
+    return (
+        <div className="w-full max-w-7xl mx-auto p-4 space-y-4">
+            {/* Category Headers */}
+            <div className="grid grid-cols-5 gap-4 mb-4">
+                {categories.map((category) => (
+                    <Card
+                        key={category.id}
+                        className="h-24 flex items-center justify-center bg-primary text-primary-foreground font-display text-xl md:text-2xl font-bold text-center p-2 uppercase tracking-wide shadow-lg border-2 border-black"
+                    >
+                        {category.title}
+                    </Card>
+                ))}
+            </div>
+
+            {/* Questions Grid */}
+            <div className="grid grid-cols-5 gap-4">
+                {Array.from({ length: 5 }).map((_, rowIndex) => (
+                    categories.map((category) => {
+                        const question = category.questions[rowIndex];
+                        return (
+                            <Card
+                                key={question.id}
+                                onClick={() => !question.isAnswered && setCurrentQuestion({ categoryId: category.id, questionId: question.id })}
+                                className={cn(
+                                    "h-24 md:h-32 flex items-center justify-center text-3xl md:text-5xl font-bold font-display cursor-pointer transition-all duration-200 border-2 border-black shadow-md",
+                                    question.isAnswered
+                                        ? "bg-background invisible" // Or just text-transparent if we want to keep structure
+                                        : "bg-card text-card-foreground hover:bg-card/90 hover:scale-[1.02]"
+                                )}
+                            >
+                                {!question.isAnswered && (
+                                    <span>{currencySymbol}{question.points}</span>
+                                )}
+                            </Card>
+                        );
+                    })
+                ))}
+            </div>
+        </div>
+    );
+}

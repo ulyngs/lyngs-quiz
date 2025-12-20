@@ -1,65 +1,95 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import { GameBoard } from "@/components/game-board";
+import { Scoreboard } from "@/components/scoreboard";
+import { QuestionModal } from "@/components/question-modal";
+import { EditPanel } from "@/components/edit-panel";
+import { FinalJeopardy } from "@/components/final-jeopardy";
+import { useGameStore } from "@/store/game-store";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Settings, Play, Trophy } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
+  const { isEditMode, setEditMode, phase, setPhase, categories, resetGame } = useGameStore();
+
+  // Prevent hydration errors with simple mounted check
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted) return <div className="min-h-screen bg-blue-950 text-white flex items-center justify-center">Loading...</div>;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className={cn(
+      "min-h-screen flex flex-col transition-colors duration-500 overflow-hidden relative",
+      "bg-[linear-gradient(to_bottom,var(--background),#000033)]"
+    )}>
+      {/* Top Bar */}
+      <header className="p-4 flex justify-between items-center z-10 border-b border-white/10 bg-gradient-to-r from-blue-900 to-blue-950 backdrop-blur-md">
+        <h1 className="text-3xl md:text-4xl font-display font-bold text-yellow-400 tracking-tighter drop-shadow-md">
+          OXFORDY!
+        </h1>
+
+        <div className="flex items-center gap-4">
+          {phase === 'play' && (
+            <Button
+              variant="outline"
+              className="border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-blue-900"
+              onClick={() => setPhase('final-wager')}
+            >
+              <Trophy className="mr-2 h-4 w-4" /> Go to Final Oxfordy
+            </Button>
+          )}
+          {phase !== 'intro' && phase !== 'play' && (
+            <Button variant="ghost" className="text-white/50" onClick={() => setPhase('play')}>
+              Back to Board
+            </Button>
+          )}
+        </div>
+      </header>
+
+      {/* Main Game Area */}
+      <div className="flex-1 overflow-y-auto pb-32 pt-4">
+        {phase === 'intro' ? (
+          <div className="flex flex-col items-center justify-center h-[60vh] gap-8">
+            <h2 className="text-6xl font-display text-white font-bold animate-pulse text-center">Welcome to Oxfordy</h2>
+            <Button size="lg" className="text-2xl px-12 py-8 bg-yellow-400 text-blue-900 hover:scale-110 transition-transform" onClick={() => setPhase('play')}>
+              Start Game
+            </Button>
+          </div>
+        ) : phase === 'play' ? (
+          <GameBoard />
+        ) : (
+          <FinalJeopardy />
+        )}
+      </div>
+
+      {/* Components */}
+      <QuestionModal />
+      <Scoreboard />
+      <EditPanel />
+
+      {/* Mode Switch (Bottom Right, Fixed on top of editor) */}
+      <div className="fixed bottom-4 right-4 z-[60] flex items-center gap-2 bg-black/60 p-2 rounded-full border border-white/10 backdrop-blur-sm hover:bg-black/80 transition-colors">
+        <Switch
+          checked={isEditMode}
+          onCheckedChange={setEditMode}
+          id="mode-switch"
+          className="data-[state=checked]:bg-yellow-400 data-[state=unchecked]:bg-blue-600"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        <Label htmlFor="mode-switch" className="text-white font-bold text-xs cursor-pointer select-none flex items-center gap-1 min-w-[60px]">
+          {isEditMode ? <><Settings className="w-3 h-3" /> EDIT</> : <><Play className="w-3 h-3" /> PLAY</>}
+        </Label>
+      </div>
+
+      {/* Reset Button (Hidden usually, purely for debug or host) -> Maybe adding it near switch */}
+      <div className="fixed top-4 left-4 opacity-0 hover:opacity-100 transition-opacity">
+        <Button variant="ghost" size="sm" onClick={resetGame} className="text-red-500 text-xs">Reset All</Button>
+      </div>
+
+    </main>
   );
 }
