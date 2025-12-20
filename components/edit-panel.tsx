@@ -498,16 +498,16 @@ export function EditPanel() {
                                         ))}
                                     </TabsList>
                                     {categories.map(cat => (
-                                        <TabsContent key={cat.id} value={cat.id} className="space-y-4 pt-4">
+                                        <TabsContent key={cat.id} value={cat.id} className="space-y-6 pt-4">
                                             {cat.questions.map(q => (
-                                                <Card key={q.id} className="p-3 space-y-2">
-                                                    <div className="font-bold text-sm text-muted-foreground">{currencySymbol}{q.points}</div>
-                                                    <div className="space-y-1">
+                                                <Card key={q.id} className="p-3">
+                                                    <div className="font-bold text-sm text-muted-foreground mb-[-12px]">{currencySymbol}{q.points}</div>
+                                                    <div className="space-y-1 mb-[-6px]">
                                                         <Label>{t(language, 'question')}</Label>
                                                         <Textarea
                                                             value={q.question}
                                                             onChange={(e) => updateQuestion(cat.id, q.id, { question: e.target.value })}
-                                                            className="min-h-[60px]"
+                                                            className="min-h-[30px]"
                                                         />
                                                     </div>
                                                     <div className="space-y-1">
