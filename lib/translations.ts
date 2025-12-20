@@ -20,6 +20,7 @@ export const translations = {
         edit: 'EDIT',
         play: 'PLAY',
         resetAll: 'Reset All',
+        resetGameWarning: 'Are you sure you want to reset the game? All game progress will be lost.',
 
         // Editor panel
         gameEditor: 'Game Editor',
@@ -97,6 +98,7 @@ export const translations = {
         edit: 'REDIGER',
         play: 'SPIL',
         resetAll: 'Nulstil Alt',
+        resetGameWarning: 'Er du sikker på, at du vil nulstille spillet? Alt spilfremgang vil gå tabt.',
 
         // Editor panel
         gameEditor: 'Spilredigering',

@@ -8,7 +8,7 @@ import { EditPanel } from "@/components/edit-panel";
 import { FinalJeopardy } from "@/components/final-jeopardy";
 import { useGameStore } from "@/store/game-store";
 import { Button } from "@/components/ui/button";
-import { Trophy, Edit2, BarChart3 } from "lucide-react";
+import { Trophy, Edit2, BarChart3, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/translations";
 
@@ -124,6 +124,20 @@ export default function Home() {
           title={isEditMode ? "Close Editor" : "Open Editor"}
         >
           <Edit2 className="w-4 h-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 rounded transition-colors text-white bg-transparent hover:bg-white/10"
+          onClick={() => {
+            if (window.confirm(t(language, 'resetGameWarning'))) {
+              resetGame();
+              setPhase('intro');
+            }
+          }}
+          title={t(language, 'resetAll')}
+        >
+          <RotateCcw className="w-4 h-4" />
         </Button>
       </div>
 
