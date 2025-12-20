@@ -35,6 +35,11 @@ export const translations = {
         language: 'Language',
         english: 'English',
         danish: 'Danish',
+        fontSize: 'Font Size',
+        small: 'Small',
+        medium: 'Medium',
+        large: 'Large',
+        extraLarge: 'Extra Large',
 
         // Save/Load
         gameName: 'Game Name',
@@ -101,6 +106,11 @@ export const translations = {
         language: 'Sprog',
         english: 'Engelsk',
         danish: 'Dansk',
+        fontSize: 'Skriftstørrelse',
+        small: 'Lille',
+        medium: 'Medium',
+        large: 'Stor',
+        extraLarge: 'Ekstra Stor',
 
         // Save/Load
         gameName: 'Spilnavn',

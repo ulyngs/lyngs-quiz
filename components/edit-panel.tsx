@@ -33,7 +33,9 @@ export function EditPanel() {
         gameTitle,
         setGameTitle,
         language,
-        setLanguage
+        setLanguage,
+        fontSize,
+        setFontSize
     } = useGameStore();
 
     const [width, setWidth] = useState(384);
@@ -377,33 +379,34 @@ export function EditPanel() {
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['settings'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
                         </button>
                         {!collapsedSections['settings'] && (
-                            <div className="space-y-4 mt-3 px-1 text-card-foreground">
+                            <div className="space-y-4 mt-3 px-1 text-card-foreground text-base">
                                 <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="game-title">{t(language, 'gameTitle')}</Label>
+                                    <Label htmlFor="game-title" className="text-base">{t(language, 'gameTitle')}</Label>
                                     <Input
                                         id="game-title"
                                         value={gameTitle}
                                         onChange={(e) => setGameTitle(e.target.value)}
                                         placeholder="Oxfordy"
+                                        className="text-base"
                                     />
                                 </div>
                                 <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="currency-symbol">{t(language, 'currencySymbol')}</Label>
+                                    <Label htmlFor="currency-symbol" className="text-base">{t(language, 'currencySymbol')}</Label>
                                     <Input
                                         id="currency-symbol"
                                         value={currencySymbol}
                                         onChange={(e) => setCurrencySymbol(e.target.value)}
-                                        className="w-20"
+                                        className="w-20 text-base"
                                         placeholder="$"
                                     />
                                 </div>
                                 <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="language">{t(language, 'language')}</Label>
+                                    <Label htmlFor="language" className="text-base">{t(language, 'language')}</Label>
                                     <div className="flex gap-2">
                                         <button
                                             onClick={() => setLanguage('en')}
                                             className={cn(
-                                                "flex-1 px-3 py-2 text-sm rounded-md border transition-colors",
+                                                "flex-1 px-3 py-2 text-base rounded-md border transition-colors",
                                                 language === 'en'
                                                     ? "bg-primary text-primary-foreground border-primary"
                                                     : "bg-background border-border hover:bg-muted hover:text-foreground"
@@ -414,7 +417,7 @@ export function EditPanel() {
                                         <button
                                             onClick={() => setLanguage('da')}
                                             className={cn(
-                                                "flex-1 px-3 py-2 text-sm rounded-md border transition-colors",
+                                                "flex-1 px-3 py-2 text-base rounded-md border transition-colors",
                                                 language === 'da'
                                                     ? "bg-primary text-primary-foreground border-primary"
                                                     : "bg-background border-border hover:bg-muted hover:text-foreground"
@@ -422,6 +425,25 @@ export function EditPanel() {
                                         >
                                             🇩🇰 {t(language, 'danish')}
                                         </button>
+                                    </div>
+                                </div>
+                                <div className="grid w-full items-center gap-1.5">
+                                    <Label htmlFor="font-size" className="text-base">{t(language, 'fontSize')}</Label>
+                                    <div className="grid grid-cols-4 gap-2">
+                                        {(['small', 'medium', 'large', 'extraLarge'] as const).map((size) => (
+                                            <button
+                                                key={size}
+                                                onClick={() => setFontSize(size)}
+                                                className={cn(
+                                                    "px-3 py-2 text-base rounded-md border transition-colors",
+                                                    fontSize === size
+                                                        ? "bg-primary text-primary-foreground border-primary"
+                                                        : "bg-background border-border hover:bg-muted hover:text-foreground"
+                                                )}
+                                            >
+                                                {t(language, size)}
+                                            </button>
+                                        ))}
                                     </div>
                                 </div>
                             </div>

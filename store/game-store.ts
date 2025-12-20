@@ -51,12 +51,14 @@ interface GameState {
   lastSavedHash: string;
   gameTitle: string;
   language: Language;
+  fontSize: 'small' | 'medium' | 'large' | 'extraLarge';
 
   // Actions
   setEditMode: (isEdit: boolean) => void;
   setCurrencySymbol: (symbol: string) => void;
   setGameTitle: (title: string) => void;
   setLanguage: (language: Language) => void;
+  setFontSize: (size: 'small' | 'medium' | 'large' | 'extraLarge') => void;
   setPhase: (phase: GamePhase) => void;
   updateCategoryTitle: (categoryId: string, title: string) => void;
   updateQuestion: (categoryId: string, questionId: string, data: Partial<Question>) => void;
@@ -110,11 +112,13 @@ export const useGameStore = create<GameState>()(
       lastSavedHash: '',
       gameTitle: 'Oxfordy',
       language: 'en',
+      fontSize: 'medium',
 
       setEditMode: (isEdit) => set({ isEditMode: isEdit }),
       setCurrencySymbol: (symbol) => set({ currencySymbol: symbol }),
       setGameTitle: (title) => set({ gameTitle: title }),
       setLanguage: (language) => set({ language }),
+      setFontSize: (size) => set({ fontSize: size }),
       setPhase: (phase) => set({ phase }),
 
       updateCategoryTitle: (id, title) =>

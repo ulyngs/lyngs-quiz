@@ -48,7 +48,7 @@ export function FinalJeopardy() {
 
     if (phase === 'final-wager') {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-8 text-white">
+            <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-8 text-white pt-16">
                 <h2 className="text-4xl text-yellow-400 font-display uppercase tracking-widest animate-pulse">Final Category</h2>
                 <Card className="p-8 text-5xl font-bold bg-blue-900 border-white text-center shadow-2xl">
                     {finalCategory}
