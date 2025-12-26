@@ -255,6 +255,7 @@ export const useGameStore = create<GameState>()(
           finalCategory: config.finalCategory,
           finalQuestion: config.finalQuestion,
           finalAnswer: config.finalAnswer,
+          gameTitle: config.name,
           phase: 'intro',
           teams: get().teams.map(t => ({ ...t, score: 0, wager: 0, finalAnswer: '' })),
           currentQuestion: null,

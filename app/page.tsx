@@ -20,7 +20,7 @@ export default function Home() {
     isScoreEditMode, setScoreEditMode, 
     phase, setPhase, 
     categories, resetGame, 
-    gameTitle, setGameTitle,
+    gameTitle,
     language, setLanguage,
     fontSize,
     currencySymbol, setCurrencySymbol
@@ -92,26 +92,14 @@ export default function Home() {
       "min-h-screen flex flex-col transition-colors duration-500 overflow-hidden relative",
       "bg-[linear-gradient(to_bottom,var(--background),#000033)]"
     )}>
-      {/* Top Bar - Only shown on intro */}
-      {phase === 'intro' && (
-        <header className="p-4 flex justify-between items-center z-10 border-b border-white/10 bg-gradient-to-r from-blue-900 to-blue-950 backdrop-blur-md">
-          <h1 className="text-3xl md:text-4xl font-display font-bold text-yellow-400 tracking-tighter drop-shadow-md">
-            {gameTitle.toUpperCase()}!
-          </h1>
-        </header>
-      )}
-
       {/* Main Game Area */}
-      <div className={cn(
-        "flex-1 overflow-y-auto pb-32",
-        phase === 'intro' ? "pt-4" : "pt-0"
-      )}>
+      <div className="flex-1 overflow-y-auto pb-32">
         {phase === 'intro' ? (
           <div className="flex flex-col items-center justify-center h-[60vh] gap-8">
             <h2 className="text-6xl font-display text-white font-bold animate-pulse text-center">{t(language, 'welcomeTo')} {gameTitle}</h2>
             <div className="flex gap-4">
               <Button size="lg" className="text-2xl px-12 py-8 bg-yellow-400 text-blue-900 hover:scale-110 transition-transform" onClick={() => setPhase('play')}>
-                {t(language, 'startGame')}
+                {t(language, 'start')} {gameTitle}
               </Button>
               <Button size="lg" className="text-2xl px-12 py-8 bg-blue-900 text-yellow-400 hover:scale-110 transition-transform hover:bg-blue-800" onClick={() => setEditMode(true)}>
                 {t(language, 'createGame')}
@@ -141,16 +129,6 @@ export default function Home() {
           <div className="fixed top-4 right-4 z-50 bg-card border border-border rounded-lg shadow-xl p-4 w-72 animate-in fade-in slide-in-from-top-2 duration-200">
             <h3 className="font-bold text-lg mb-4 text-primary">{t(language, 'settings')}</h3>
             <div className="space-y-4">
-              <div className="grid w-full items-center gap-1.5">
-                <Label htmlFor="settings-game-title" className="text-sm">{t(language, 'gameTitle')}</Label>
-                <Input
-                  id="settings-game-title"
-                  value={gameTitle}
-                  onChange={(e) => setGameTitle(e.target.value)}
-                  placeholder="Oxfordy"
-                  className="h-9"
-                />
-              </div>
               <div className="grid w-full items-center gap-1.5">
                 <Label htmlFor="settings-currency-symbol" className="text-sm">{t(language, 'currencySymbol')}</Label>
                 <Input

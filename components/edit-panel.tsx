@@ -29,7 +29,9 @@ export function EditPanel() {
         deleteGame,
         importGame,
         lastSavedHash,
-        language
+        language,
+        gameTitle,
+        setGameTitle
     } = useGameStore();
 
     const [width, setWidth] = useState(384);
@@ -51,6 +53,11 @@ export function EditPanel() {
     const toggleSection = (id: string) => {
         setCollapsedSections(prev => ({ ...prev, [id]: !prev[id] }));
     };
+
+    // Sync saveName with gameTitle
+    useEffect(() => {
+        setSaveName(gameTitle);
+    }, [gameTitle]);
 
     const sortedGames = [...savedGames].sort((a, b) => {
         if (sortBy === 'date') {
@@ -184,6 +191,17 @@ export function EditPanel() {
                 </div>
 
                 <h2 className="text-2xl font-bold font-display mb-4 text-primary ml-2">Game Editor</h2>
+
+                <div className="mb-4 ml-2">
+                    <Label htmlFor="game-title" className="text-sm text-muted-foreground">{t(language, 'gameTitle')}</Label>
+                    <Input
+                        id="game-title"
+                        value={gameTitle}
+                        onChange={(e) => setGameTitle(e.target.value)}
+                        placeholder="Oxfordy"
+                        className="text-xl! font-bold mt-1"
+                    />
+                </div>
 
                 <div className="space-y-6 ml-2">
                     <section className="bg-muted/30 p-2 rounded-lg border border-border/50">
