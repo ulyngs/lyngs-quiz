@@ -261,7 +261,7 @@ export function EditPanel() {
                                             <div
                                                 key={game.name}
                                                 className={cn(
-                                                    "flex items-center justify-between p-2 rounded border text-sm group relative min-h-10 transition-all duration-500",
+                                                    "flex items-center justify-between p-2 rounded border text-sm min-h-10 transition-all duration-500",
                                                     recentlySaved === game.name
                                                         ? "bg-green-500/20 border-green-500 shadow-[0_0_10px_rgba(34,197,94,0.3)]"
                                                         : deletingGame === game.name
@@ -294,65 +294,64 @@ export function EditPanel() {
                                                     </div>
                                                 ) : (
                                                     <>
-                                                        <span
-                                                            className="truncate font-medium flex-1"
-                                                            title={game.name}
-                                                        >
-                                                            {game.name}
-                                                        </span>
-                                                        <div className="flex items-center">
+                                                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                                                            <span
+                                                                className="truncate font-medium"
+                                                                title={game.name}
+                                                            >
+                                                                {game.name}
+                                                            </span>
                                                             {game.savedAt && (
-                                                                <span className="text-xs text-muted-foreground/60 group-hover:opacity-0 transition-opacity duration-200">
+                                                                <span className="text-xs text-muted-foreground/50 shrink-0">
                                                                     {new Date(game.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                                 </span>
                                                             )}
+                                                        </div>
+                                                        <div className="flex gap-1 shrink-0">
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="h-7 w-7 text-green-500"
+                                                                title={t(language, 'restore')}
+                                                                onClick={() => {
+                                                                    const currentHash = JSON.stringify({
+                                                                        categories,
+                                                                        currencySymbol,
+                                                                        finalCategory,
+                                                                        finalQuestion,
+                                                                        finalAnswer,
+                                                                    });
 
-                                                            <div className="flex gap-1 absolute right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-card">
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="icon"
-                                                                    className="h-7 w-7 text-green-500"
-                                                                    title={t(language, 'restore')}
-                                                                    onClick={() => {
-                                                                        const currentHash = JSON.stringify({
-                                                                            categories,
-                                                                            currencySymbol,
-                                                                            finalCategory,
-                                                                            finalQuestion,
-                                                                            finalAnswer,
-                                                                        });
+                                                                    if (lastSavedHash && currentHash !== lastSavedHash) {
+                                                                        const confirmed = window.confirm("You have unsaved changes to your current game board. Are you sure you want to load another game? Your current changes will be lost.");
+                                                                        if (!confirmed) return;
+                                                                    }
 
-                                                                        if (lastSavedHash && currentHash !== lastSavedHash) {
-                                                                            const confirmed = window.confirm("You have unsaved changes to your current game board. Are you sure you want to load another game? Your current changes will be lost.");
-                                                                            if (!confirmed) return;
-                                                                        }
-
-                                                                        loadGame(game);
-                                                                        setSaveName(game.name);
-                                                                        showFeedback(`Loaded "${game.name}"`);
-                                                                    }}
-                                                                >
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-archive-restore"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h2" /><path d="M20 8v11a2 2 0 0 1-2 2h-2" /><path d="m9 15 3-3 3 3" /><path d="M12 12v9" /></svg>
-                                                                </Button>
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="icon"
-                                                                    className="h-7 w-7 text-blue-500"
-                                                                    title={t(language, 'export')}
-                                                                    onClick={() => exportGame(game)}
-                                                                >
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
-                                                                </Button>
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="icon"
-                                                                    className="h-7 w-7 text-destructive"
-                                                                    title={t(language, 'delete')}
-                                                                    onClick={() => setDeletingGame(game.name)}
-                                                                >
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
-                                                                </Button>
-                                                            </div>
+                                                                    loadGame(game);
+                                                                    setSaveName(game.name);
+                                                                    showFeedback(`Loaded "${game.name}"`);
+                                                                }}
+                                                            >
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-archive-restore"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h2" /><path d="M20 8v11a2 2 0 0 1-2 2h-2" /><path d="m9 15 3-3 3 3" /><path d="M12 12v9" /></svg>
+                                                            </Button>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="h-7 w-7 text-blue-500"
+                                                                title={t(language, 'export')}
+                                                                onClick={() => exportGame(game)}
+                                                            >
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
+                                                            </Button>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="h-7 w-7 text-destructive"
+                                                                title={t(language, 'delete')}
+                                                                onClick={() => setDeletingGame(game.name)}
+                                                            >
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+                                                            </Button>
                                                         </div>
                                                     </>
                                                 )}
