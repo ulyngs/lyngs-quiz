@@ -10,7 +10,7 @@
           "points": 100,
           "question": "Det man kan være bange for man ikke har i Sahara",
           "answer": "Hvad er 'vand nok'?",
-          "isAnswered": true
+          "isAnswered": false
         },
         {
           "id": "q-0-1",
@@ -51,7 +51,7 @@
           "points": 100,
           "question": "Oxfords nyeste college, navngivet efter en £80 mio. gave fra UKs tredje-rigeste familie",
           "answer": "Hvad er Reuben College?",
-          "isAnswered": true
+          "isAnswered": false
         },
         {
           "id": "q-1-1",
@@ -92,7 +92,7 @@
           "points": 100,
           "question": "Den svenske fysiker der var drivkraften bag ScanSoc-sangbogen",
           "answer": "Hvem er Johan Henriksson?",
-          "isAnswered": true
+          "isAnswered": false
         },
         {
           "id": "q-2-1",
