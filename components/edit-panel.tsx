@@ -316,11 +316,11 @@ export function EditPanel() {
                                                 onClick={() => setSortBy(sortBy === 'date' ? 'name' : 'date')}
                                                 className={cn(
                                                     "p-1 rounded transition-colors border border-transparent",
-                                                    sortBy === 'name' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted border-border"
+                                                    sortBy === 'name' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted"
                                                 )}
                                                 title={sortBy === 'name' ? "Sorted Alphabetically" : "Sort Alphabetically"}
                                             >
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-down-a-z"><path d="m3 16 4 4 4-4" /><path d="M7 20V4" /><path d="M15 4h5l-5 6h5" /><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20" /><path d="M15 18h5" /></svg>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-down-a-z"><path d="m3 16 4 4 4-4" /><path d="M7 20V4" /><path d="M15 4h5l-5 6h5" /><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20" /><path d="M15 18h5" /></svg>
                                             </button>
                                         </div>
                                         {sortedGames.map((game) => (
