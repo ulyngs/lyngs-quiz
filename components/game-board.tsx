@@ -3,9 +3,10 @@
 import { useGameStore } from "@/store/game-store";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { RotateCcw } from "lucide-react";
 
 export function GameBoard() {
-    const { categories, setCurrentQuestion, teams, currencySymbol } = useGameStore();
+    const { categories, setCurrentQuestion, currencySymbol, isScoreEditMode, restoreQuestion } = useGameStore();
 
     return (
         <div className="w-full max-w-7xl mx-auto px-4 pt-8 pb-4 space-y-4">
@@ -14,7 +15,7 @@ export function GameBoard() {
                 {categories.map((category) => (
                     <Card
                         key={category.id}
-                        className="h-28 flex items-center justify-center bg-primary text-primary-foreground font-display text-2xl md:text-3xl font-bold text-center p-6 uppercase tracking-wide shadow-lg border-2 border-black"
+                        className="h-32 flex items-center justify-center bg-primary text-primary-foreground font-display text-2xl md:text-3xl font-bold text-center p-6 uppercase tracking-wide shadow-lg border-2 border-black"
                     >
                         {category.title}
                     </Card>
@@ -29,17 +30,27 @@ export function GameBoard() {
                         return (
                             <Card
                                 key={question.id}
-                                onClick={() => !question.isAnswered && setCurrentQuestion({ categoryId: category.id, questionId: question.id })}
+                                onClick={() => {
+                                    if (question.isAnswered && isScoreEditMode) {
+                                        restoreQuestion(category.id, question.id);
+                                    } else if (!question.isAnswered) {
+                                        setCurrentQuestion({ categoryId: category.id, questionId: question.id });
+                                    }
+                                }}
                                 className={cn(
-                                    "h-20 md:h-29 flex items-center justify-center text-3xl md:text-5xl font-bold font-display cursor-pointer transition-all duration-200 border-2 border-black shadow-md px-6 py-2",
+                                    "h-20 md:h-29 flex items-center justify-center text-3xl md:text-5xl font-bold font-display transition-all duration-200 border-2 border-black shadow-md px-6 py-2",
                                     question.isAnswered
-                                        ? "bg-background invisible" // Or just text-transparent if we want to keep structure
-                                        : "bg-card text-card-foreground hover:bg-card/90 hover:scale-[1.02]"
+                                        ? isScoreEditMode 
+                                            ? "bg-background/50 cursor-pointer hover:bg-background/70" 
+                                            : "bg-background invisible"
+                                        : "bg-card text-card-foreground hover:bg-card/90 hover:scale-[1.02] cursor-pointer"
                                 )}
                             >
-                                {!question.isAnswered && (
+                                {question.isAnswered && isScoreEditMode ? (
+                                    <RotateCcw className="h-6 w-6 text-white/40 hover:text-white/70 transition-colors" />
+                                ) : !question.isAnswered ? (
                                     <span>{currencySymbol}{question.points}</span>
-                                )}
+                                ) : null}
                             </Card>
                         );
                     })

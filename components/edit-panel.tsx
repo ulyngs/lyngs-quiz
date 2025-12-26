@@ -501,7 +501,36 @@ export function EditPanel() {
                                         <TabsContent key={cat.id} value={cat.id} className="space-y-6 pt-4">
                                             {cat.questions.map(q => (
                                                 <Card key={q.id} className="p-3">
-                                                    <div className="font-bold text-base text-muted-foreground mb-[-12px]">{currencySymbol}{q.points}</div>
+                                                    <div className="flex items-center justify-between mb-2">
+                                                        <div className="font-bold text-base text-muted-foreground">{currencySymbol}{q.points}</div>
+                                                        <div className="flex items-center gap-2">
+                                                            <Label className="text-sm text-muted-foreground">{t(language, 'questionType')}:</Label>
+                                                            <div className="flex gap-1">
+                                                                <button
+                                                                    onClick={() => updateQuestion(cat.id, q.id, { questionType: 'text' })}
+                                                                    className={cn(
+                                                                        "px-2 py-1 text-xs rounded transition-colors",
+                                                                        (!q.questionType || q.questionType === 'text')
+                                                                            ? "bg-primary text-primary-foreground"
+                                                                            : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                                                    )}
+                                                                >
+                                                                    {t(language, 'textQuestion')}
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => updateQuestion(cat.id, q.id, { questionType: 'image' })}
+                                                                    className={cn(
+                                                                        "px-2 py-1 text-xs rounded transition-colors",
+                                                                        q.questionType === 'image'
+                                                                            ? "bg-primary text-primary-foreground"
+                                                                            : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                                                    )}
+                                                                >
+                                                                    {t(language, 'imageQuestion')}
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                     <div className="space-y-1 mb-[-6px]">
                                                         <Label className="text-lg">{t(language, 'question')}</Label>
                                                         <Textarea
@@ -510,6 +539,17 @@ export function EditPanel() {
                                                             className="min-h-[30px] text-lg!"
                                                         />
                                                     </div>
+                                                    {q.questionType === 'image' && (
+                                                        <div className="space-y-1 mb-[-6px]">
+                                                            <Label className="text-lg">{t(language, 'imageUrl')}</Label>
+                                                            <Input
+                                                                value={q.imageUrl || ''}
+                                                                onChange={(e) => updateQuestion(cat.id, q.id, { imageUrl: e.target.value })}
+                                                                placeholder="https://example.com/image.jpg"
+                                                                className="text-lg!"
+                                                            />
+                                                        </div>
+                                                    )}
                                                     <div className="space-y-1">
                                                         <Label className="text-lg">{t(language, 'answer')}</Label>
                                                         <Textarea

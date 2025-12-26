@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { GameBoard } from "@/components/game-board";
 import { Scoreboard } from "@/components/scoreboard";
 import { QuestionModal } from "@/components/question-modal";
@@ -8,7 +8,7 @@ import { EditPanel } from "@/components/edit-panel";
 import { FinalJeopardy } from "@/components/final-jeopardy";
 import { useGameStore } from "@/store/game-store";
 import { Button } from "@/components/ui/button";
-import { Trophy, Edit2, BarChart3, RotateCcw } from "lucide-react";
+import { Trophy, Edit2, Settings2, RotateCcw, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/translations";
 
@@ -18,6 +18,49 @@ export default function Home() {
   // Prevent hydration errors with simple mounted check
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // Track if the phase change was triggered by browser navigation (to avoid pushing duplicate states)
+  const isNavigatingRef = useRef(false);
+  const lastPushedPhaseRef = useRef<string | null>(null);
+
+  // Handle browser back/forward button navigation
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      if (event.state?.phase) {
+        isNavigatingRef.current = true;
+        setPhase(event.state.phase);
+        // Reset the flag after a short delay to allow the state to update
+        setTimeout(() => {
+          isNavigatingRef.current = false;
+        }, 100);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    
+    // Set initial state if not already set
+    if (!window.history.state?.phase) {
+      window.history.replaceState({ phase }, '', window.location.href);
+      lastPushedPhaseRef.current = phase;
+    }
+
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [setPhase, phase]);
+
+  // Push history state when phase changes (but not when navigating via back/forward)
+  useEffect(() => {
+    if (!mounted) return;
+    
+    // Don't push state if this change was triggered by browser navigation
+    if (isNavigatingRef.current) return;
+    
+    // Don't push duplicate states
+    if (lastPushedPhaseRef.current === phase) return;
+    
+    // Push new state for phase changes
+    window.history.pushState({ phase }, '', window.location.href);
+    lastPushedPhaseRef.current = phase;
+  }, [phase, mounted]);
 
   // Apply font size globally
   useEffect(() => {
@@ -90,13 +133,14 @@ export default function Home() {
         </div>
       )}
       {phase !== 'intro' && phase !== 'play' && (
-        <div className="fixed bottom-4 left-4 z-[60]">
+        <div className="fixed bottom-16 right-4 z-[60]">
           <Button
             variant="outline"
-            className="border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-blue-900 bg-black/60 backdrop-blur-sm"
+            className="h-16 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-blue-900 bg-black/60 backdrop-blur-sm flex flex-col items-center gap-1"
             onClick={() => setPhase('play')}
           >
-            {t(language, 'backToBoard')}
+            <ArrowLeft className="h-4 w-4" />
+            <span className="text-lg">{t(language, 'board')}</span>
           </Button>
         </div>
       )}
@@ -115,7 +159,7 @@ export default function Home() {
           onClick={() => setScoreEditMode(!isScoreEditMode)}
           title="Toggle Score Editing"
         >
-          <BarChart3 className="w-4 h-4" />
+          <Settings2 className="w-4 h-4" />
         </Button>
         <Button
           variant="ghost"

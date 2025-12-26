@@ -5,6 +5,8 @@ import sampleGame from '@/data/sample-oxfordy-game.json';
 
 export type GamePhase = 'intro' | 'play' | 'final-wager' | 'final-question' | 'final-scoring';
 
+export type QuestionType = 'text' | 'image';
+
 export interface Question {
   id: string;
   points: number;
@@ -12,6 +14,8 @@ export interface Question {
   answer: string;
   isAnswered: boolean;
   dailyDouble?: boolean;
+  questionType?: QuestionType;
+  imageUrl?: string;
 }
 
 export interface Category {
@@ -66,6 +70,7 @@ interface GameState {
   updateCategoryTitle: (categoryId: string, title: string) => void;
   updateQuestion: (categoryId: string, questionId: string, data: Partial<Question>) => void;
   setQuestionAnswered: (categoryId: string, questionId: string) => void;
+  restoreQuestion: (categoryId: string, questionId: string) => void;
   setCurrentQuestion: (question: { categoryId: string; questionId: string } | null) => void;
   updateTeamScore: (teamId: string, delta: number) => void;
   updateTeamName: (teamId: string, name: string) => void;
@@ -155,6 +160,20 @@ export const useGameStore = create<GameState>()(
                 ...c,
                 questions: c.questions.map((q) =>
                   q.id === qId ? { ...q, isAnswered: true } : q
+                ),
+              }
+              : c
+          ),
+        })),
+
+      restoreQuestion: (catId, qId) =>
+        set((state) => ({
+          categories: state.categories.map((c) =>
+            c.id === catId
+              ? {
+                ...c,
+                questions: c.questions.map((q) =>
+                  q.id === qId ? { ...q, isAnswered: false } : q
                 ),
               }
               : c
