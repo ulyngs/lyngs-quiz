@@ -410,9 +410,9 @@ export function EditPanel() {
                         </button>
                         {!collapsedSections['categories'] && (
                             <div className="space-y-2 mt-3 px-1">
-                                {categories.map((cat) => (
+                                {categories.map((cat, index) => (
                                     <div key={cat.id} className="grid w-full items-center gap-1.5">
-                                        <Label htmlFor={`cat-${cat.id}`} className="text-lg">{t(language, 'title')}</Label>
+                                        <Label htmlFor={`cat-${cat.id}`} className="text-lg">{t(language, 'category')} {index + 1}</Label>
                                         <Input
                                             id={`cat-${cat.id}`}
                                             value={cat.title}
