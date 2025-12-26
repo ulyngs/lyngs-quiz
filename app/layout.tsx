@@ -19,13 +19,47 @@ const oswald = Oswald({
 });
 
 export const metadata: Metadata = {
-  title: "Oxfordy Game",
-  description: "A Jeopardy-style trivia game",
+  title: "Quiz Board - Jeopardy-Style Trivia Game",
+  description: "Create and play interactive jeopardy-style quiz games with text and image questions. Perfect for game nights, classrooms, and team events. Features customizable categories, scoring, and Final Jeopardy rounds.",
   manifest: "/manifest.json",
+  keywords: ["quiz", "trivia", "game", "jeopardy-style", "quiz board", "team game", "classroom game", "party game", "image questions"],
+  authors: [{ name: "Quiz Board" }],
+  creator: "Quiz Board",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    title: "Quiz Board - Jeopardy-Style Trivia Game",
+    description: "Create and play interactive jeopardy-style quiz games with text and image questions. Perfect for game nights, classrooms, and team events.",
+    siteName: "Quiz Board",
+    images: [
+      {
+        url: "/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "Quiz Board - Jeopardy-Style Trivia Game",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "Quiz Board - Jeopardy-Style Trivia Game",
+    description: "Create and play interactive jeopardy-style quiz games with text and image questions. Perfect for game nights and team events.",
+    images: ["/icon-512.png"],
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Oxfordy",
+    title: "Quiz Board",
   },
 };
 
