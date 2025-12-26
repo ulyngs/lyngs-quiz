@@ -259,7 +259,7 @@ export function EditPanel() {
                         >
                             <div className="flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg>
-                                Save & Restore
+                                {t(language, 'saveRestore')}
                             </div>
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['save-restore'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
                         </button>
@@ -267,7 +267,7 @@ export function EditPanel() {
                             <div className="space-y-4 mt-3 px-1">
                                 <div className="flex gap-2">
                                     <Input
-                                        placeholder="Game Name"
+                                        placeholder={t(language, 'gameName')}
                                         value={saveName}
                                         onChange={(e) => setSaveName(e.target.value)}
                                         onKeyDown={(e) => {
@@ -292,11 +292,11 @@ export function EditPanel() {
                                             }
                                         }}
                                     >
-                                        Save
+                                        {t(language, 'save')}
                                     </Button>
                                 </div>
                                 <p className="text-xs text-muted-foreground -mt-2 px-1">
-                                    Saves the current categories and questions as a reusable template.
+                                    {t(language, 'savesCurrentTemplateInfo')}
                                 </p>
 
                                 {feedback && (
@@ -311,7 +311,7 @@ export function EditPanel() {
                                 {sortedGames.length > 0 && (
                                     <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                                         <div className="flex items-center gap-2">
-                                            <Label className="text-xs uppercase text-muted-foreground font-bold">Saved Games</Label>
+                                            <Label className="text-xs uppercase text-muted-foreground font-bold">{t(language, 'savedGames')}</Label>
                                             <button
                                                 onClick={() => setSortBy(sortBy === 'date' ? 'name' : 'date')}
                                                 className={cn(
@@ -337,13 +337,13 @@ export function EditPanel() {
                                             >
                                                 {deletingGame === game.name ? (
                                                     <div className="flex items-center justify-between w-full animate-in fade-in slide-in-from-right-2 duration-300">
-                                                        <span className="font-bold text-destructive text-sm">Are you sure?</span>
+                                                        <span className="font-bold text-destructive text-sm">{t(language, 'areYouSure')}</span>
                                                         <div className="flex items-center gap-3">
                                                             <button
                                                                 className="text-xs! text-muted-foreground hover:text-foreground underline underline-offset-2"
                                                                 onClick={() => setDeletingGame(null)}
                                                             >
-                                                                Cancel
+                                                                {t(language, 'cancel')}
                                                             </button>
                                                             <Button
                                                                 size="sm"
@@ -354,7 +354,7 @@ export function EditPanel() {
                                                                     setDeletingGame(null);
                                                                 }}
                                                             >
-                                                                Delete Forever
+                                                                {t(language, 'deleteForever')}
                                                             </Button>
                                                         </div>
                                                     </div>
@@ -378,7 +378,7 @@ export function EditPanel() {
                                                                     variant="ghost"
                                                                     size="icon"
                                                                     className="h-7 w-7 text-green-500"
-                                                                    title="Restore"
+                                                                    title={t(language, 'restore')}
                                                                     onClick={() => {
                                                                         const currentHash = JSON.stringify({
                                                                             categories,
@@ -404,7 +404,7 @@ export function EditPanel() {
                                                                     variant="ghost"
                                                                     size="icon"
                                                                     className="h-7 w-7 text-blue-500"
-                                                                    title="Export"
+                                                                    title={t(language, 'export')}
                                                                     onClick={() => exportGame(game)}
                                                                 >
                                                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
@@ -413,7 +413,7 @@ export function EditPanel() {
                                                                     variant="ghost"
                                                                     size="icon"
                                                                     className="h-7 w-7 text-destructive"
-                                                                    title="Delete"
+                                                                    title={t(language, 'delete')}
                                                                     onClick={() => setDeletingGame(game.name)}
                                                                 >
                                                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
@@ -435,7 +435,7 @@ export function EditPanel() {
                                         onClick={() => fileInputRef.current?.click()}
                                     >
                                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
-                                        Import from File
+                                        {t(language, 'importFromFile')}
                                     </Button>
                                     <input
                                         type="file"
