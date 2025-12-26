@@ -76,15 +76,16 @@ export default function Home() {
       <Scoreboard />
       <EditPanel />
 
-      {/* Bottom Left Button - Go to Final (during gameplay) or Back to Board (during final) */}
+      {/* Bottom Right Button - Go to Final (during gameplay) */}
       {phase === 'play' && (
-        <div className="fixed bottom-4 left-4 z-[60]">
+        <div className="fixed bottom-16 right-4 z-[60]">
           <Button
             variant="outline"
-            className="border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-blue-900 bg-black/60 backdrop-blur-sm"
+            className="h-16 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-blue-900 bg-black/60 backdrop-blur-sm flex flex-col items-center gap-1"
             onClick={() => setPhase('final-wager')}
           >
-            <Trophy className="mr-2 h-4 w-4" /> {t(language, 'goToFinal')} {gameTitle}
+            <Trophy className="h-4 w-4" />
+            <span>Final Oxfordy</span>
           </Button>
         </div>
       )}
