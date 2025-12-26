@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Language } from '@/lib/translations';
+import sampleGame from '@/data/sample-oxfordy-game.json';
 
 export type GamePhase = 'intro' | 'play' | 'final-wager' | 'final-question' | 'final-scoring';
 
@@ -111,7 +112,7 @@ export const useGameStore = create<GameState>()(
       finalCategory: 'Final Jeopardy',
       finalQuestion: 'The final question text.',
       finalAnswer: 'The final answer.',
-      savedGames: [],
+      savedGames: [sampleGame],
       lastSavedHash: '',
       gameTitle: 'Oxfordy',
       language: 'en',

@@ -1,0 +1,215 @@
+{
+  "name": "Oxfordy 2026",
+  "categories": [
+    {
+      "id": "cat-0",
+      "title": "Det rimer (næsten) på ScanSoc",
+      "questions": [
+        {
+          "id": "q-0-0",
+          "points": 100,
+          "question": "Det man kan være bange for man ikke har i Sahara",
+          "answer": "Hvad er 'vand nok'?",
+          "isAnswered": true
+        },
+        {
+          "id": "q-0-1",
+          "points": 200,
+          "question": "Det man helt sikkert har i Sahara",
+          "answer": "Hvad er 'sand nok'?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-0-2",
+          "points": 300,
+          "question": "Maleren der skar sit eget øre af",
+          "answer": "Hvem var 'Van Gogh'?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-0-3",
+          "points": 400,
+          "question": "Det engelske udtryk for at et land ikke har noget vand omkring sig",
+          "answer": "Hvad er 'landlocked'?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-0-4",
+          "points": 500,
+          "question": "En tåt hår der titter frem på den øverste del af ansigtet",
+          "answer": "Hvad er en pandelok?",
+          "isAnswered": false
+        }
+      ]
+    },
+    {
+      "id": "cat-1",
+      "title": "Oxford-oligarker",
+      "questions": [
+        {
+          "id": "q-1-0",
+          "points": 100,
+          "question": "Oxfords nyeste college, navngivet efter en £80 mio. gave fra UKs tredje-rigeste familie",
+          "answer": "Hvad er Reuben College?",
+          "isAnswered": true
+        },
+        {
+          "id": "q-1-1",
+          "points": 200,
+          "question": "Oxfords nye humaniora-center blev bygget med en gave på £185 mio. fra denne person",
+          "answer": "Hvem er Stephen A. Schwarzman? (Blackstone-gutten)",
+          "isAnswered": false
+        },
+        {
+          "id": "q-1-2",
+          "points": 300,
+          "question": "Vietnams rigeste kvinde som tilbød Linacre College £155 mio. for at skifte navn",
+          "answer": "Madam Thao (Nguyen Thi Phuong Thao), founder of VietJet Air",
+          "isAnswered": false
+        },
+        {
+          "id": "q-1-3",
+          "points": 400,
+          "question": "Landet hvori hvori milliardærer-brødrende David & Simon Reuben grundlagde deres formue på at sælge metal",
+          "answer": "Hvad er Rusland?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-1-4",
+          "points": 500,
+          "question": "Denne Ukrainsk-fødte milliardær tjente penge nok på metal og olie i Rusland efter Sovjetunionens fald til at bygge en ny 'School' i Oxford",
+          "answer": "Hvem er Len Blavatnik?",
+          "isAnswered": false
+        }
+      ]
+    },
+    {
+      "id": "cat-2",
+      "title": "Lyden af ScanSoc",
+      "questions": [
+        {
+          "id": "q-2-0",
+          "points": 100,
+          "question": "Den svenske fysiker der var drivkraften bag ScanSoc-sangbogen",
+          "answer": "Hvem er Johan Henriksson?",
+          "isAnswered": true
+        },
+        {
+          "id": "q-2-1",
+          "points": 200,
+          "question": "CHANCEN: Én linje korrekt = 100 points. To = 300. Tre = 500",
+          "answer": "1) Se, hur dropparna i glaset rinner ner i fylle-aset., (2) Som bevis jag nu skall vända glaset på dess rätta ända., (3) Ja hen kunde konsten att att va en riktig fylle-fylle hund! ",
+          "isAnswered": false
+        },
+        {
+          "id": "q-2-2",
+          "points": 300,
+          "question": "Navnet på denne svenske midsommersang",
+          "answer": "Hvad er Små Grodorna?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-2-3",
+          "points": 400,
+          "question": "En smukt og korrekt sunget næste linje af denne sang",
+          "answer": "Minnet, jag har tappat mitt minne. Är jag svensk eller finne?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-2-4",
+          "points": 500,
+          "question": "A correct sung ending to these lyrics: \n\"Mera brännvin i glasen,\nmera glas på vårt bord,\nmera bord på kalasen,\nmera kalas på vår jord.\nMera jordar kring månen,\"",
+          "answer": "Hvad er \"mera månar kring Mars, mera marscher till Skåne, mera Skåne, Gud bevars, bevars, bevars!\"",
+          "isAnswered": false
+        }
+      ]
+    },
+    {
+      "id": "cat-3",
+      "title": "Oxford trivia",
+      "questions": [
+        {
+          "id": "q-3-0",
+          "points": 100,
+          "question": "Den milepæl Dr Ulrik Lyngs fejrer på Linacre næste år",
+          "answer": "Hvad er 10-års jubilæum? (Startede som phd-studerende i 2016)",
+          "isAnswered": false
+        },
+        {
+          "id": "q-3-1",
+          "points": 200,
+          "question": "Antallet af colleges i Oxford",
+          "answer": "Hvad er 39?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-3-2",
+          "points": 300,
+          "question": "Oxfords årlige undergrad-tuition fee for britiske studerende i 2026/27 (+/- £2000)",
+          "answer": "Hvad er £9,790?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-3-3",
+          "points": 400,
+          "question": "Oxfords laveste årlige undergrad-tuition fee for internationale studerende i 2026/27 (+/- £5000)",
+          "answer": "Hvad er £37,380?  (Højeste: £62,820)",
+          "isAnswered": false
+        },
+        {
+          "id": "q-3-4",
+          "points": 500,
+          "question": "Middelaldermanden der brugte alle sin kones penge på at købe bøger til Oxfords bibliotek",
+          "answer": "Hvem er Sir Thomas Bodley?",
+          "isAnswered": false
+        }
+      ]
+    },
+    {
+      "id": "cat-4",
+      "title": "Alt andet end Oxford",
+      "questions": [
+        {
+          "id": "q-4-0",
+          "points": 100,
+          "question": "Navnet på denne figur fra en dansk julekalender, som gradvist kommer til syne",
+          "answer": "Hvem er nåsåren?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-4-1",
+          "points": 200,
+          "question": "Navnet på denne figur fra en dansk julekalender, som gradvist kommer til syne",
+          "answer": "Hvem er Pyrus?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-4-2",
+          "points": 300,
+          "question": "Navnet på denne figur fra en dansk julekalender, som gradvist kommer til syne",
+          "answer": "Hvem er Loke?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-4-3",
+          "points": 400,
+          "question": "Navnet på denne figur fra en klassisk dansk julekalender, der gradvist kommer til syne",
+          "answer": "Hvem er Agent A-38?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-4-4",
+          "points": 500,
+          "question": "Navnet på denne voksen-julekalender fra 1993 der sidst blev genudsendt i 2016",
+          "answer": "Hvad er Andersens Julehemmelighed?",
+          "isAnswered": false
+        }
+      ]
+    }
+  ],
+  "currencySymbol": "£",
+  "finalCategory": "Sittnings er det bedste",
+  "finalQuestion": "Oxford-colleget hvor næste Ambassadors’ Dinner afholdes den 7. februar 2026",
+  "finalAnswer": "Hvad er Pembroke?",
+  "savedAt": 1766269995515
+}
