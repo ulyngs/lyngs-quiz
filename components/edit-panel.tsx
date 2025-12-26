@@ -19,7 +19,6 @@ export function EditPanel() {
         isEditMode,
         setEditMode,
         currencySymbol,
-        setCurrencySymbol,
         finalCategory,
         finalQuestion,
         finalAnswer,
@@ -30,10 +29,7 @@ export function EditPanel() {
         deleteGame,
         importGame,
         lastSavedHash,
-        gameTitle,
-        setGameTitle,
-        language,
-        setLanguage
+        language
     } = useGameStore();
 
     const [width, setWidth] = useState(384);
@@ -45,7 +41,6 @@ export function EditPanel() {
     const [sortBy, setSortBy] = useState<'date' | 'name'>('date');
     const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({
         'save-restore': false,
-        'settings': false,
         'categories': false,
         'questions': false,
         'final': false
@@ -191,67 +186,6 @@ export function EditPanel() {
                 <h2 className="text-2xl font-bold font-display mb-4 text-primary ml-2">Game Editor</h2>
 
                 <div className="space-y-6 ml-2">
-                    <section className="bg-muted/10 p-2 rounded-lg border border-border/30">
-                        <button
-                            onClick={() => toggleSection('settings')}
-                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
-                        >
-                            {t(language, 'settings')}
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['settings'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
-                        </button>
-                        {!collapsedSections['settings'] && (
-                            <div className="space-y-4 mt-3 px-1 text-card-foreground text-lg">
-                                <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="game-title" className="text-lg">{t(language, 'gameTitle')}</Label>
-                                    <Input
-                                        id="game-title"
-                                        value={gameTitle}
-                                        onChange={(e) => setGameTitle(e.target.value)}
-                                        placeholder="Oxfordy"
-                                        className="text-lg!"
-                                    />
-                                </div>
-                                <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="currency-symbol" className="text-lg">{t(language, 'currencySymbol')}</Label>
-                                    <Input
-                                        id="currency-symbol"
-                                        value={currencySymbol}
-                                        onChange={(e) => setCurrencySymbol(e.target.value)}
-                                        className="w-20 text-lg!"
-                                        placeholder="$"
-                                    />
-                                </div>
-                                <div className="grid w-full items-center gap-1.5">
-                                    <Label htmlFor="language" className="text-lg">{t(language, 'language')}</Label>
-                                    <div className="flex gap-2">
-                                        <button
-                                            onClick={() => setLanguage('en')}
-                                            className={cn(
-                                                "flex-1 px-3 py-2 text-lg rounded-md border transition-colors",
-                                                language === 'en'
-                                                    ? "bg-primary text-primary-foreground border-primary"
-                                                    : "bg-background border-border hover:bg-muted hover:text-foreground"
-                                            )}
-                                        >
-                                            🇬🇧 {t(language, 'english')}
-                                        </button>
-                                        <button
-                                            onClick={() => setLanguage('da')}
-                                            className={cn(
-                                                "flex-1 px-3 py-2 text-lg rounded-md border transition-colors",
-                                                language === 'da'
-                                                    ? "bg-primary text-primary-foreground border-primary"
-                                                    : "bg-background border-border hover:bg-muted hover:text-foreground"
-                                            )}
-                                        >
-                                            🇩🇰 {t(language, 'danish')}
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-                    </section>
-
                     <section className="bg-muted/30 p-2 rounded-lg border border-border/50">
                         <button
                             onClick={() => toggleSection('save-restore')}

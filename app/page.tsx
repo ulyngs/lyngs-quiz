@@ -11,9 +11,20 @@ import { Button } from "@/components/ui/button";
 import { Trophy, Edit2, Settings2, RotateCcw, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/translations";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function Home() {
-  const { isEditMode, setEditMode, isScoreEditMode, setScoreEditMode, phase, setPhase, categories, resetGame, gameTitle, language, fontSize } = useGameStore();
+  const { 
+    isEditMode, setEditMode, 
+    isScoreEditMode, setScoreEditMode, 
+    phase, setPhase, 
+    categories, resetGame, 
+    gameTitle, setGameTitle,
+    language, setLanguage,
+    fontSize,
+    currencySymbol, setCurrencySymbol
+  } = useGameStore();
 
   // Prevent hydration errors with simple mounted check
   const [mounted, setMounted] = useState(false);
@@ -118,6 +129,69 @@ export default function Home() {
       <QuestionModal />
       <Scoreboard />
       <EditPanel />
+
+      {/* Settings Panel (Top Right) */}
+      {isScoreEditMode && (
+        <>
+          {/* Backdrop overlay - click to close */}
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setScoreEditMode(false)}
+          />
+          <div className="fixed top-4 right-4 z-50 bg-card border border-border rounded-lg shadow-xl p-4 w-72 animate-in fade-in slide-in-from-top-2 duration-200">
+            <h3 className="font-bold text-lg mb-4 text-primary">{t(language, 'settings')}</h3>
+            <div className="space-y-4">
+              <div className="grid w-full items-center gap-1.5">
+                <Label htmlFor="settings-game-title" className="text-sm">{t(language, 'gameTitle')}</Label>
+                <Input
+                  id="settings-game-title"
+                  value={gameTitle}
+                  onChange={(e) => setGameTitle(e.target.value)}
+                  placeholder="Oxfordy"
+                  className="h-9"
+                />
+              </div>
+              <div className="grid w-full items-center gap-1.5">
+                <Label htmlFor="settings-currency-symbol" className="text-sm">{t(language, 'currencySymbol')}</Label>
+                <Input
+                  id="settings-currency-symbol"
+                  value={currencySymbol}
+                  onChange={(e) => setCurrencySymbol(e.target.value)}
+                  className="w-20 h-9"
+                  placeholder="$"
+                />
+              </div>
+              <div className="grid w-full items-center gap-1.5">
+                <Label className="text-sm">{t(language, 'language')}</Label>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setLanguage('en')}
+                    className={cn(
+                      "flex-1 px-3 py-2 text-sm rounded-md border transition-colors",
+                      language === 'en'
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background border-border hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    🇬🇧 {t(language, 'english')}
+                  </button>
+                  <button
+                    onClick={() => setLanguage('da')}
+                    className={cn(
+                      "flex-1 px-3 py-2 text-sm rounded-md border transition-colors",
+                      language === 'da'
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background border-border hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    🇩🇰 {t(language, 'danish')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Bottom Right Button - Go to Final (during gameplay) */}
       {phase === 'play' && (
