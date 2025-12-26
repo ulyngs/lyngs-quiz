@@ -5,6 +5,7 @@ export const translations = {
         // Game phases and buttons
         welcomeTo: 'Welcome to',
         startGame: 'Start Game',
+        createGame: 'Create Game',
         finalJeopardy: 'Final Oxfordy',
         goToFinal: 'Go to Final',
         placeWagers: 'Place Wagers',
@@ -83,6 +84,7 @@ export const translations = {
         // Game phases and buttons
         welcomeTo: 'Velkommen til',
         startGame: 'Start Spil',
+        createGame: 'Opret Spil',
         finalJeopardy: 'Finalen',
         goToFinal: 'Gå til Finalen',
         placeWagers: 'Placér Indsatser',

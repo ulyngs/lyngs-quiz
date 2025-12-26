@@ -55,9 +55,14 @@ export default function Home() {
         {phase === 'intro' ? (
           <div className="flex flex-col items-center justify-center h-[60vh] gap-8">
             <h2 className="text-6xl font-display text-white font-bold animate-pulse text-center">{t(language, 'welcomeTo')} {gameTitle}</h2>
-            <Button size="lg" className="text-2xl px-12 py-8 bg-yellow-400 text-blue-900 hover:scale-110 transition-transform" onClick={() => setPhase('play')}>
-              {t(language, 'startGame')}
-            </Button>
+            <div className="flex gap-4">
+              <Button size="lg" className="text-2xl px-12 py-8 bg-yellow-400 text-blue-900 hover:scale-110 transition-transform" onClick={() => setPhase('play')}>
+                {t(language, 'startGame')}
+              </Button>
+              <Button size="lg" className="text-2xl px-12 py-8 bg-blue-900 text-yellow-400 hover:scale-110 transition-transform hover:bg-blue-800" onClick={() => setEditMode(true)}>
+                {t(language, 'createGame')}
+              </Button>
+            </div>
           </div>
         ) : phase === 'play' ? (
           <GameBoard />

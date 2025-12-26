@@ -58,7 +58,7 @@ export function Scoreboard() {
                                     onClick={() => handleEditStart(team)}
                                     title="Click to edit name"
                                 >
-                                    <h3 className="text-xl font-display uppercase tracking-wider text-white truncate select-none">
+                                    <h3 className="text-2xl font-display uppercase tracking-wider text-white truncate select-none">
                                         {team.name}
                                     </h3>
                                     <Edit2 className="w-3 h-3 text-white/50 ml-2 opacity-0 group-hover:opacity-100 transition-opacity absolute right-2" />

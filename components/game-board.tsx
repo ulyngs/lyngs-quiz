@@ -14,7 +14,7 @@ export function GameBoard() {
                 {categories.map((category) => (
                     <Card
                         key={category.id}
-                        className="h-24 flex items-center justify-center bg-primary text-primary-foreground font-display text-xl md:text-2xl font-bold text-center p-2 uppercase tracking-wide shadow-lg border-2 border-black"
+                        className="h-24 flex items-center justify-center bg-primary text-primary-foreground font-display text-2xl md:text-3xl font-bold text-center p-2 uppercase tracking-wide shadow-lg border-2 border-black"
                     >
                         {category.title}
                     </Card>
@@ -31,7 +31,7 @@ export function GameBoard() {
                                 key={question.id}
                                 onClick={() => !question.isAnswered && setCurrentQuestion({ categoryId: category.id, questionId: question.id })}
                                 className={cn(
-                                    "h-24 md:h-32 flex items-center justify-center text-3xl md:text-5xl font-bold font-display cursor-pointer transition-all duration-200 border-2 border-black shadow-md",
+                                    "h-20 md:h-28 flex items-center justify-center text-3xl md:text-5xl font-bold font-display cursor-pointer transition-all duration-200 border-2 border-black shadow-md",
                                     question.isAnswered
                                         ? "bg-background invisible" // Or just text-transparent if we want to keep structure
                                         : "bg-card text-card-foreground hover:bg-card/90 hover:scale-[1.02]"
