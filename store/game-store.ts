@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Language } from '@/lib/translations';
 import sampleGame from '@/data/sample-oxfordy-game.json';
+import newYeardyGame from '@/data/new-yeardy-2025.json';
 
 export type GamePhase = 'intro' | 'play' | 'final-wager' | 'final-question' | 'final-scoring';
 
@@ -78,6 +79,7 @@ interface GameState {
   updateTeamFinalAnswer: (teamId: string, answer: string) => void;
   setFinalJeopardyData: (category: string, question: string, answer: string) => void;
   resetGame: () => void;
+  createNewGame: () => void;
 
   // Storage Actions
   saveGame: (name: string) => void;
@@ -86,40 +88,49 @@ interface GameState {
   importGame: (config: GameConfig) => void;
 }
 
-const initialCategories: Category[] = Array.from({ length: 5 }, (_, i) => ({
-  id: `cat-${i}`,
-  title: `Category ${i + 1}`,
-  questions: [100, 200, 300, 400, 500].map((points, j) => ({
-    id: `q-${i}-${j}`,
-    points,
-    question: `Question for ${points}`,
-    answer: `Answer for ${points}`,
-    isAnswered: false,
-  })),
-}));
-
 const initialTeams: Team[] = [
   { id: 'team-1', name: 'Team 1', score: 0, wager: 0, finalAnswer: '' },
   { id: 'team-2', name: 'Team 2', score: 0, wager: 0, finalAnswer: '' },
   { id: 'team-3', name: 'Team 3', score: 0, wager: 0, finalAnswer: '' },
 ];
 
+// Blank template for creating new games
+const blankCategories: Category[] = Array.from({ length: 5 }, (_, i) => ({
+  id: `cat-${i}`,
+  title: '',
+  questions: [100, 200, 300, 400, 500].map((points, j) => ({
+    id: `q-${i}-${j}`,
+    points,
+    question: '',
+    answer: '',
+    isAnswered: false,
+  })),
+}));
+
+// Pre-loaded games, sorted by savedAt (most recent first)
+const preloadedGames: GameConfig[] = [newYeardyGame, sampleGame].sort(
+  (a, b) => (b.savedAt || 0) - (a.savedAt || 0)
+);
+
+// The most recent game will be loaded by default
+const defaultGame = preloadedGames[0];
+
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
       isEditMode: false,
       isScoreEditMode: false,
-      currencySymbol: '$',
+      currencySymbol: defaultGame.currencySymbol,
       phase: 'intro',
-      categories: initialCategories,
+      categories: defaultGame.categories,
       teams: initialTeams,
       currentQuestion: null,
-      finalCategory: 'Final Jeopardy',
-      finalQuestion: 'The final question text.',
-      finalAnswer: 'The final answer.',
-      savedGames: [sampleGame],
+      finalCategory: defaultGame.finalCategory,
+      finalQuestion: defaultGame.finalQuestion,
+      finalAnswer: defaultGame.finalAnswer,
+      savedGames: preloadedGames,
       lastSavedHash: '',
-      gameTitle: 'Oxfordy',
+      gameTitle: defaultGame.name,
       language: 'en',
       fontSize: 'medium',
 
@@ -224,6 +235,23 @@ export const useGameStore = create<GameState>()(
           currentQuestion: null,
         }),
 
+      createNewGame: () =>
+        set({
+          gameTitle: 'New game',
+          categories: blankCategories.map(c => ({
+            ...c,
+            questions: c.questions.map(q => ({ ...q }))
+          })),
+          currencySymbol: '$',
+          finalCategory: '',
+          finalQuestion: '',
+          finalAnswer: '',
+          phase: 'intro',
+          teams: get().teams.map(t => ({ ...t, score: 0, wager: 0, finalAnswer: '' })),
+          currentQuestion: null,
+          lastSavedHash: '',
+        }),
+
       saveGame: (name) => {
         const state = get();
         const newGame: GameConfig = {
@@ -287,6 +315,56 @@ export const useGameStore = create<GameState>()(
     }),
     {
       name: 'jeopardy-storage',
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<GameState> | undefined;
+        
+        // Ensure preloaded games are always present in savedGames
+        const existingSavedGames = persisted?.savedGames || [];
+        const mergedSavedGames = [...preloadedGames];
+        
+        // Add any user-saved games that aren't preloaded
+        for (const game of existingSavedGames) {
+          if (!preloadedGames.some(p => p.name === game.name)) {
+            mergedSavedGames.push(game);
+          }
+        }
+        
+        // Sort by savedAt (most recent first)
+        mergedSavedGames.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+        
+        // Find the most recent game to use as default
+        const mostRecentGame = mergedSavedGames[0];
+        
+        // Check if persisted state has a "real" game loaded (not empty placeholder)
+        // If the game title matches a saved game, use persisted state; otherwise load most recent
+        const hasRealGame = persisted?.gameTitle && 
+          mergedSavedGames.some(g => g.name === persisted.gameTitle);
+        
+        if (hasRealGame && persisted) {
+          // User has a real game, keep their state but ensure savedGames includes preloaded
+          return {
+            ...currentState,
+            ...persisted,
+            savedGames: mergedSavedGames,
+          };
+        } else {
+          // Load the most recent game
+          return {
+            ...currentState,
+            ...persisted,
+            categories: mostRecentGame.categories,
+            currencySymbol: mostRecentGame.currencySymbol,
+            finalCategory: mostRecentGame.finalCategory,
+            finalQuestion: mostRecentGame.finalQuestion,
+            finalAnswer: mostRecentGame.finalAnswer,
+            gameTitle: mostRecentGame.name,
+            savedGames: mergedSavedGames,
+            phase: 'intro' as GamePhase,
+            teams: initialTeams,
+            currentQuestion: null,
+          };
+        }
+      },
     }
   )
 );

@@ -72,6 +72,14 @@ export const translations = {
         unsavedChangesWarning: 'You have unsaved changes to your current game board. Are you sure you want to load another game? Your current changes will be lost.',
         savesCurrentTemplateInfo: 'Saves the current categories and questions as a reusable template.',
 
+        // Placeholders
+        categoryPlaceholder: 'Enter category title...',
+        questionPlaceholder: 'Enter the clue...',
+        answerPlaceholder: 'What is...?',
+        finalCategoryPlaceholder: 'Enter final category...',
+        finalQuestionPlaceholder: 'Enter the final clue...',
+        finalAnswerPlaceholder: 'What is the answer?',
+
         // Teams
         team: 'Team',
         wager: 'Wager',
@@ -159,6 +167,14 @@ export const translations = {
         failedToExportGame: 'Kunne ikke eksportere spil',
         unsavedChangesWarning: 'Du har ikke-gemte ændringer. Er du sikker på, at du vil indlæse et andet spil? Dine nuværende ændringer vil gå tabt.',
         savesCurrentTemplateInfo: 'Gemmer de nuværende kategorier og spørgsmål som en genanvendelig skabelon.',
+
+        // Placeholders
+        categoryPlaceholder: 'Indtast kategorinavn...',
+        questionPlaceholder: 'Indtast ledetråden...',
+        answerPlaceholder: 'Hvad er...?',
+        finalCategoryPlaceholder: 'Indtast finalekategori...',
+        finalQuestionPlaceholder: 'Indtast den afsluttende ledetråd...',
+        finalAnswerPlaceholder: 'Hvad er svaret?',
 
         // Teams
         team: 'Hold',

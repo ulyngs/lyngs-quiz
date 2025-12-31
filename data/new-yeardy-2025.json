@@ -1,0 +1,226 @@
+{
+  "name": "New Yeardy 2025/26",
+  "categories": [
+    {
+      "id": "cat-0",
+      "title": "It kinda rhymes with 'New Year'",
+      "questions": [
+        {
+          "id": "q-0-0",
+          "points": 100,
+          "question": "What you have left when you're about to run out of Carlsberg",
+          "answer": "What is 'few beer'?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-0-1",
+          "points": 200,
+          "question": "An expression representing agreement with the point being made by a speaker",
+          "answer": "What is 'Hear, hear'?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-0-2",
+          "points": 300,
+          "question": "The short title of a famous tragedy by Shakespeare",
+          "answer": "What is 'King Lear'?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-0-3",
+          "points": 400,
+          "question": "The names of two siblings from Star Wars, separated by a comma",
+          "answer": "What is \"Luke, Leia\"?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-0-4",
+          "points": 500,
+          "question": "The beloved Danish child who goes to \"Julebal i Nisseland\"",
+          "answer": "Who is 'Lille-Per'?",
+          "isAnswered": false
+        }
+      ]
+    },
+    {
+      "id": "cat-1",
+      "title": "The sound of New Year",
+      "questions": [
+        {
+          "id": "q-1-0",
+          "points": 100,
+          "question": "The central located Copenhagen bells whose ringing indicate the new year",
+          "answer": "What are 'Rådhusklokkerne' / the bells in the Copenhagen town hall",
+          "isAnswered": false
+        },
+        {
+          "id": "q-1-1",
+          "points": 200,
+          "question": "The collection of singing voices we shall watch after midnight",
+          "answer": "What is 'DR Pigekoret' / the Danish Radio's girl's choir",
+          "isAnswered": false
+        },
+        {
+          "id": "q-1-2",
+          "points": 300,
+          "question": "The name of this song: \"Dagadag, dagadag, dagadag...\"",
+          "answer": "What is 'Champagne-galoppen'?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-1-3",
+          "points": 400,
+          "question": "The dead, fictional character who makes this sound",
+          "answer": "Who is Admiral von Schneider?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-1-4",
+          "points": 500,
+          "question": "A beautifully song, and correct, first line of Auld Lang Syne",
+          "answer": "What is \"Should old acquaintance be forgot, and never brought to mind?\"",
+          "isAnswered": false
+        }
+      ]
+    },
+    {
+      "id": "cat-2",
+      "title": "Weird New Year's traditions",
+      "questions": [
+        {
+          "id": "q-2-0",
+          "points": 100,
+          "question": "What everyone in this room will do at midnight",
+          "answer": "What is jumping down from furniture?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-2-1",
+          "points": 200,
+          "question": "The country in which they eat 12 grapes at midnight for good luck",
+          "answer": "What is Spain?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-2-2",
+          "points": 300,
+          "question": "The country in which you must wear red underwear at New Year's for good fortune",
+          "answer": "What is Italy?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-2-3",
+          "points": 400,
+          "question": "The country in which people burn a written wish, drop the ashes into their champagne, and chug it before the bubbles fade",
+          "answer": "What is Russia?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-2-4",
+          "points": 500,
+          "question": "The country in which people run around the block with an empty suitcase at midnight, to guarantee a year of vacations",
+          "answer": "What is Columbia? (and parts of Latin America)",
+          "isAnswered": false
+        }
+      ]
+    },
+    {
+      "id": "cat-3",
+      "title": "It kinda looks like New Year's",
+      "questions": [
+        {
+          "id": "q-3-0",
+          "points": 100,
+          "question": "A gradually appearing band associated with New Year's",
+          "answer": "Who is ABBA?",
+          "isAnswered": false,
+          "questionType": "image",
+          "imageUrl": "/game-images/new-yeardy/abba-happy-new-year.jpg"
+        },
+        {
+          "id": "q-3-1",
+          "points": 200,
+          "question": "A gradually man incrementally associated with New Year's",
+          "answer": "Who is Jesus?",
+          "isAnswered": false,
+          "questionType": "image",
+          "imageUrl": "/game-images/new-yeardy/jesus.png"
+        },
+        {
+          "id": "q-3-2",
+          "points": 300,
+          "question": "A gradually appearing Roman God associated with New Year's",
+          "answer": "Who is Janus?",
+          "isAnswered": false,
+          "questionType": "image",
+          "imageUrl": "/game-images/new-yeardy/janus.jpg"
+        },
+        {
+          "id": "q-3-3",
+          "points": 400,
+          "question": "A gradually appearing religious authority who locked in January 1 as New Year's Day for the modern world",
+          "answer": "Who is Pope Gregory XIII?",
+          "isAnswered": false,
+          "questionType": "image",
+          "imageUrl": "/game-images/new-yeardy/pope-gregory-xiii.jpg"
+        },
+        {
+          "id": "q-3-4",
+          "points": 500,
+          "question": "A gradually appearing poet associated with the sound of new year's",
+          "answer": "Who is Robert Burns?",
+          "isAnswered": false,
+          "questionType": "image",
+          "imageUrl": "/game-images/new-yeardy/robert-burns.jpg"
+        }
+      ]
+    },
+    {
+      "id": "cat-4",
+      "title": "New year's relief",
+      "questions": [
+        {
+          "id": "q-4-0",
+          "points": 100,
+          "question": "The speech you may or may not watch to cure (or increase) your hangover on January 1st?",
+          "answer": "What is the Danish prime minister / Mette Frederiksen's new year's speech?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-4-1",
+          "points": 200,
+          "question": "The winter sport many people watch on TV to soothe their hangover on January 1st",
+          "answer": "What is ski jumping?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-4-2",
+          "points": 300,
+          "question": "The cult movie in which two friends spend their hangover day trying to find out what happened to their vehicle?",
+          "answer": "What is 'Dude, Where's My Car'?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-4-3",
+          "points": 400,
+          "question": "The location from where live broadcast of Strauss waltzes can soothe your hangover on January 1st?",
+          "answer": "Where is Vienna?",
+          "isAnswered": false
+        },
+        {
+          "id": "q-4-4",
+          "points": 500,
+          "question": "The ingredient you in a 'Mongolian Mary' add to tomato juice to cure you 1st January hangover",
+          "answer": "What is pickled sheep's eyeball?",
+          "isAnswered": false
+        }
+      ]
+    }
+  ],
+  "currencySymbol": "$",
+  "finalCategory": "Dinner for one / 90 års fødselsdag",
+  "finalQuestion": "The number of chairs for dead guests around the table of Miss Sophie",
+  "finalAnswer": "What is four?",
+  "savedAt": 1767196744845
+}
+

@@ -19,7 +19,7 @@ export default function Home() {
     isEditMode, setEditMode, 
     isScoreEditMode, setScoreEditMode, 
     phase, setPhase, 
-    categories, resetGame, 
+    categories, resetGame, createNewGame,
     gameTitle,
     language, setLanguage,
     fontSize,
@@ -101,7 +101,7 @@ export default function Home() {
               <Button size="lg" className="text-2xl px-12 py-8 bg-yellow-400 text-blue-900 hover:scale-110 transition-transform" onClick={() => setPhase('play')}>
                 {t(language, 'start')} {gameTitle}
               </Button>
-              <Button size="lg" className="text-2xl px-12 py-8 bg-blue-900 text-yellow-400 hover:scale-110 transition-transform hover:bg-blue-800" onClick={() => setEditMode(true)}>
+              <Button size="lg" className="text-2xl px-12 py-8 bg-blue-900 text-yellow-400 hover:scale-110 transition-transform hover:bg-blue-800" onClick={() => { createNewGame(); setEditMode(true); }}>
                 {t(language, 'createGame')}
               </Button>
             </div>

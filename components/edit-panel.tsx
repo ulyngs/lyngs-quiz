@@ -417,6 +417,7 @@ export function EditPanel() {
                                             id={`cat-${cat.id}`}
                                             value={cat.title}
                                             onChange={(e) => updateCategoryTitle(cat.id, e.target.value)}
+                                            placeholder={t(language, 'categoryPlaceholder')}
                                             className="text-lg!"
                                         />
                                     </div>
@@ -487,6 +488,7 @@ export function EditPanel() {
                                                         <Textarea
                                                             value={q.question}
                                                             onChange={(e) => updateQuestion(cat.id, q.id, { question: e.target.value })}
+                                                            placeholder={t(language, 'questionPlaceholder')}
                                                             className="min-h-[30px] text-lg!"
                                                         />
                                                     </div>
@@ -506,6 +508,7 @@ export function EditPanel() {
                                                         <Textarea
                                                             value={q.answer}
                                                             onChange={(e) => updateQuestion(cat.id, q.id, { answer: e.target.value })}
+                                                            placeholder={t(language, 'answerPlaceholder')}
                                                             className="min-h-[30px] text-lg!"
                                                         />
                                                     </div>
@@ -534,6 +537,7 @@ export function EditPanel() {
                                         id="final-cat"
                                         value={finalCategory}
                                         onChange={(e) => setFinalJeopardyData(e.target.value, finalQuestion, finalAnswer)}
+                                        placeholder={t(language, 'finalCategoryPlaceholder')}
                                         className="text-lg!"
                                     />
                                 </div>
@@ -543,6 +547,7 @@ export function EditPanel() {
                                         id="final-q"
                                         value={finalQuestion}
                                         onChange={(e) => setFinalJeopardyData(finalCategory, e.target.value, finalAnswer)}
+                                        placeholder={t(language, 'finalQuestionPlaceholder')}
                                         className="min-h-[60px] text-lg!"
                                     />
                                 </div>
@@ -552,6 +557,7 @@ export function EditPanel() {
                                         id="final-a"
                                         value={finalAnswer}
                                         onChange={(e) => setFinalJeopardyData(finalCategory, finalQuestion, e.target.value)}
+                                        placeholder={t(language, 'finalAnswerPlaceholder')}
                                         className="min-h-[60px] text-lg!"
                                     />
                                 </div>
