@@ -204,9 +204,9 @@ export default function Home() {
           size="icon"
           className={cn(
             "h-8 w-8 rounded transition-colors",
-            isScoreEditMode 
-              ? "bg-yellow-400 text-blue-900 hover:bg-yellow-500" 
-              : "text-white hover:bg-white/10"
+            isScoreEditMode
+              ? "bg-yellow-400 text-blue-900 hover:bg-yellow-500"
+              : "text-white hover:bg-yellow-400 hover:text-blue-900"
           )}
           onClick={() => setScoreEditMode(!isScoreEditMode)}
           title="Toggle Score Editing"
@@ -218,9 +218,9 @@ export default function Home() {
           size="icon"
           className={cn(
             "h-8 w-8 rounded transition-colors",
-            isEditMode 
-              ? "bg-yellow-400 text-blue-900 hover:bg-yellow-500" 
-              : "text-white hover:bg-white/10"
+            isEditMode
+              ? "bg-yellow-400 text-blue-900 hover:bg-yellow-500"
+              : "text-white hover:bg-yellow-400 hover:text-blue-900"
           )}
           onClick={() => setEditMode(!isEditMode)}
           title={isEditMode ? "Close Editor" : "Open Editor"}
@@ -230,7 +230,7 @@ export default function Home() {
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 rounded transition-colors text-white bg-transparent hover:bg-white/10"
+          className="h-8 w-8 rounded transition-colors text-white bg-transparent hover:bg-yellow-400 hover:text-blue-900"
           onClick={() => {
             if (window.confirm(t(language, 'resetGameWarning'))) {
               resetGame();
