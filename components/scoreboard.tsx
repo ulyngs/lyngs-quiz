@@ -76,7 +76,7 @@ export function Scoreboard() {
                         {isScoreEditMode && (
                             <div className="flex gap-2 mt-2">
                                 <Button className="h-6 text-xs" variant="destructive" onClick={() => updateTeamScore(team.id, -100)}>-100</Button>
-                                <Button className="h-6 text-xs" variant="secondary" onClick={() => updateTeamScore(team.id, 100)}>+100</Button>
+                                <Button className="h-6 text-xs bg-green-600 hover:bg-green-700" onClick={() => updateTeamScore(team.id, 100)}>+100</Button>
                             </div>
                         )}
                     </Card>
