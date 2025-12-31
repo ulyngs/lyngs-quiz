@@ -145,12 +145,12 @@ export function QuestionModal() {
                         {!showAnswer ? (
                             <>
                                 {/* Image container with reveal effect */}
-                                <div className="relative w-full max-w-2xl">
+                                <div className="relative w-full max-w-2xl flex items-center justify-center">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img 
                                         src={question.imageUrl} 
                                         alt="Question" 
-                                        className="w-full h-auto"
+                                        className="max-w-full max-h-[55vh] w-auto h-auto object-contain"
                                         style={{
                                             clipPath: `inset(${100 - revealPercent}% 0 0 0)`,
                                         }}
