@@ -120,12 +120,6 @@ export default function Home() {
 
       {/* Settings Panel (Top Right) */}
       {isScoreEditMode && (
-        <>
-          {/* Backdrop overlay - click to close */}
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setScoreEditMode(false)}
-          />
           <div className="fixed top-4 right-4 z-50 bg-card border border-border rounded-lg shadow-xl p-4 w-72 animate-in fade-in slide-in-from-top-2 duration-200">
             <h3 className="font-bold text-lg mb-4 text-primary">{t(language, 'settings')}</h3>
             <div className="space-y-4">
@@ -168,7 +162,6 @@ export default function Home() {
               </div>
             </div>
           </div>
-        </>
       )}
 
       {/* Bottom Right Button - Go to Final (during gameplay) */}
