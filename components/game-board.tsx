@@ -9,7 +9,7 @@ export function GameBoard() {
     const { categories, setCurrentQuestion, currencySymbol, isScoreEditMode, restoreQuestion } = useGameStore();
 
     return (
-        <div className="w-full max-w-7xl mx-auto px-4 pt-8 pb-4 space-y-4">
+        <div className={cn("w-full max-w-7xl mx-auto px-4 pt-8 space-y-4", isScoreEditMode ? "pb-22" : "pb-13")}>
             {/* Category Headers */}
             <div className="grid grid-cols-5 gap-4 mb-4">
                 {categories.map((category) => (
