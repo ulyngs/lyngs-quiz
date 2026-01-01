@@ -7,7 +7,7 @@ export const translations = {
         startGame: 'Start Game',
         start: 'Start',
         createGame: 'Create Game',
-        finalJeopardy: 'Final Oxfordy',
+        finalJeopardy: 'Final Round',
         goToFinal: 'Go to Final',
         placeWagers: 'Place Wagers',
         revealQuestion: 'Reveal Question',

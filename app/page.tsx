@@ -173,7 +173,7 @@ export default function Home() {
             onClick={() => setPhase('final-wager')}
           >
             <Trophy className="h-4 w-4" />
-            <span>Final Oxfordy</span>
+            <span>Final Round</span>
           </Button>
         </div>
       )}
