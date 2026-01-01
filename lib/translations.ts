@@ -7,7 +7,7 @@ export const translations = {
         startGame: 'Start Game',
         start: 'Start',
         createGame: 'Create Game',
-        finalJeopardy: 'Final Round',
+        finalRound: 'Final Round',
         goToFinal: 'Go to Final',
         placeWagers: 'Place Wagers',
         revealQuestion: 'Reveal Question',
@@ -85,13 +85,13 @@ export const translations = {
         wager: 'Wager',
         score: 'Score',
 
-        // Daily Double
-        dailyDouble: 'Daily Double!',
+        // Bonus Question
+        bonusQuestion: 'Bonus Question!',
 
-        // Final Jeopardy
+        // Final Round
         category: 'Category',
         finalCategory: 'Final Category',
-        finalJeopardyQuestion: 'Final Jeopardy Question',
+        finalRoundQuestion: 'Final Round Question',
         correctAnswer: 'Correct Answer',
         showWinner: 'Show Winner',
         teamsWritingWagers: '(Teams writing wagers on paper...)',
@@ -103,7 +103,7 @@ export const translations = {
         startGame: 'Start Spil',
         start: 'Start',
         createGame: 'Opret Spil',
-        finalJeopardy: 'Finalen',
+        finalRound: 'Finalen',
         goToFinal: 'Gå til Finalen',
         placeWagers: 'Placér Indsatser',
         revealQuestion: 'Vis Spørgsmål',
@@ -181,13 +181,13 @@ export const translations = {
         wager: 'Indsats',
         score: 'Point',
 
-        // Daily Double
-        dailyDouble: 'Dagens Dobbelt!',
+        // Bonus Question
+        bonusQuestion: 'Bonusspørgsmål!',
 
-        // Final Jeopardy
+        // Final Round
         category: 'Kategori',
         finalCategory: 'Finalekategori',
-        finalJeopardyQuestion: 'Finale Spørgsmål',
+        finalRoundQuestion: 'Finale Spørgsmål',
         correctAnswer: 'Korrekte Svar',
         showWinner: 'Vis Vinder',
         teamsWritingWagers: '(Hold skriver indsatser på papir...)',

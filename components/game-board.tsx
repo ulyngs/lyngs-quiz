@@ -9,13 +9,13 @@ export function GameBoard() {
     const { categories, setCurrentQuestion, currencySymbol, isScoreEditMode, restoreQuestion } = useGameStore();
 
     return (
-        <div className={cn("w-full max-w-7xl mx-auto px-4 pt-8 space-y-4", isScoreEditMode ? "pb-22" : "pb-13")}>
+        <div className={cn("w-full max-w-[90vw] mx-auto px-4 pt-8 space-y-4", isScoreEditMode ? "pb-22" : "pb-13")}>
             {/* Category Headers */}
             <div className="grid grid-cols-5 gap-4 mb-4">
                 {categories.map((category) => (
                     <Card
                         key={category.id}
-                        className="h-32 flex items-center justify-center bg-primary text-primary-foreground font-display text-2xl md:text-3xl font-bold text-center p-6 uppercase tracking-wide shadow-lg border-2 border-black"
+                        className="h-44 flex items-center justify-center bg-primary text-[#001229] font-display text-xl md:text-3xl font-black text-center p-4 uppercase tracking-wider shadow-lg border-2 border-primary-foreground/20 leading-tight break-words drop-shadow-sm"
                     >
                         {category.title}
                     </Card>
@@ -38,12 +38,12 @@ export function GameBoard() {
                                     }
                                 }}
                                 className={cn(
-                                    "h-20 md:h-29 flex items-center justify-center text-3xl md:text-5xl font-bold font-display transition-all duration-200 border-2 border-black shadow-md px-6 py-2",
+                                    "h-16 md:h-28 flex items-center justify-center text-3xl md:text-5xl font-bold font-display transition-all duration-200 border-2 border-border/50 shadow-lg px-6 py-2",
                                     question.isAnswered
-                                        ? isScoreEditMode 
-                                            ? "bg-background/50 cursor-pointer hover:bg-background/70" 
-                                            : "bg-background invisible"
-                                        : "bg-card text-card-foreground hover:bg-card/90 hover:scale-[1.02] cursor-pointer"
+                                        ? isScoreEditMode
+                                            ? "bg-background/20 cursor-pointer hover:bg-background/40"
+                                            : "bg-transparent invisible"
+                                        : "bg-card text-card-foreground hover:bg-card/90 hover:scale-[1.02] cursor-pointer hover:border-primary"
                                 )}
                             >
                                 {question.isAnswered && isScoreEditMode ? (

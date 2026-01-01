@@ -1,13 +1,17 @@
 {
-    "name": "Quiz Board - Jeopardy-Style Trivia Game",
-    "short_name": "Quiz Board",
-    "description": "Create and play interactive jeopardy-style quiz games with text and image questions. Perfect for game nights, classrooms, and team events.",
+    "name": "Oxfordy Quiz",
+    "short_name": "Oxfordy",
+    "description": "A prestigious academic-style quiz game featuring text and image questions. Challenge your knowledge in a refined, university-inspired setting.",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#0c1631",
-    "theme_color": "#1e3a5f",
+    "background_color": "#002147",
+    "theme_color": "#C5A059",
     "orientation": "landscape",
-    "categories": ["games", "entertainment", "education"],
+    "categories": [
+        "games",
+        "entertainment",
+        "education"
+    ],
     "icons": [
         {
             "src": "/icon-192.png",

@@ -5,7 +5,7 @@ import { GameBoard } from "@/components/game-board";
 import { Scoreboard } from "@/components/scoreboard";
 import { QuestionModal } from "@/components/question-modal";
 import { EditPanel } from "@/components/edit-panel";
-import { FinalJeopardy } from "@/components/final-jeopardy";
+import { FinalRound } from "@/components/final-round";
 import { useGameStore } from "@/store/game-store";
 import { Button } from "@/components/ui/button";
 import { Trophy, Edit2, Settings2, RotateCcw, ArrowLeft } from "lucide-react";
@@ -15,10 +15,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function Home() {
-  const { 
-    isEditMode, setEditMode, 
-    isScoreEditMode, setScoreEditMode, 
-    phase, setPhase, 
+  const {
+    isEditMode, setEditMode,
+    isScoreEditMode, setScoreEditMode,
+    phase, setPhase,
     categories, resetGame, createNewGame,
     gameTitle,
     language, setLanguage,
@@ -48,7 +48,7 @@ export default function Home() {
     };
 
     window.addEventListener('popstate', handlePopState);
-    
+
     // Set initial state if not already set
     if (!window.history.state?.phase) {
       window.history.replaceState({ phase }, '', window.location.href);
@@ -61,13 +61,13 @@ export default function Home() {
   // Push history state when phase changes (but not when navigating via back/forward)
   useEffect(() => {
     if (!mounted) return;
-    
+
     // Don't push state if this change was triggered by browser navigation
     if (isNavigatingRef.current) return;
-    
+
     // Don't push duplicate states
     if (lastPushedPhaseRef.current === phase) return;
-    
+
     // Push new state for phase changes
     window.history.pushState({ phase }, '', window.location.href);
     lastPushedPhaseRef.current = phase;
@@ -85,23 +85,23 @@ export default function Home() {
     document.documentElement.style.fontSize = fontSizes[fontSize];
   }, [fontSize]);
 
-  if (!mounted) return <div className="min-h-screen bg-blue-950 text-white flex items-center justify-center">{t(language, 'loading')}</div>;
+  if (!mounted) return <div className="min-h-screen bg-background text-foreground flex items-center justify-center">{t(language, 'loading')}</div>;
 
   return (
     <main className={cn(
       "min-h-screen flex flex-col transition-colors duration-500 overflow-hidden relative",
-      "bg-[linear-gradient(to_bottom,var(--background),#000033)]"
+      "bg-background"
     )}>
       {/* Main Game Area */}
       <div className="flex-1 overflow-y-auto pb-32">
         {phase === 'intro' ? (
           <div className="flex flex-col items-center justify-center h-[60vh] gap-8">
-            <h2 className="text-6xl font-display text-white font-bold animate-pulse text-center">{t(language, 'welcomeTo')} {gameTitle}</h2>
+            <h2 className="text-5xl md:text-7xl font-display text-primary font-bold text-center tracking-tight drop-shadow-md">{t(language, 'welcomeTo')} {gameTitle}</h2>
             <div className="flex gap-4">
-              <Button size="lg" className="text-2xl px-12 py-8 bg-yellow-400 text-blue-900 hover:scale-110 transition-transform" onClick={() => setPhase('play')}>
+              <Button size="lg" className="text-2xl px-12 py-8 bg-primary text-primary-foreground hover:scale-105 transition-transform hover:bg-primary/90 rounded-xl font-display tracking-wider border border-primary/20" onClick={() => setPhase('play')}>
                 {t(language, 'start')} {gameTitle}
               </Button>
-              <Button size="lg" className="text-2xl px-12 py-8 bg-blue-900 text-yellow-400 hover:scale-110 transition-transform hover:bg-blue-800" onClick={() => { createNewGame(); setEditMode(true); }}>
+              <Button size="lg" className="text-2xl px-12 py-8 bg-secondary text-secondary-foreground hover:scale-105 transition-transform hover:bg-secondary/80 rounded-xl font-display tracking-wider border border-border" onClick={() => { createNewGame(); setEditMode(true); }}>
                 {t(language, 'createGame')}
               </Button>
             </div>
@@ -109,7 +109,7 @@ export default function Home() {
         ) : phase === 'play' ? (
           <GameBoard />
         ) : (
-          <FinalJeopardy />
+          <FinalRound />
         )}
       </div>
 
@@ -120,48 +120,48 @@ export default function Home() {
 
       {/* Settings Panel (Top Right) */}
       {isScoreEditMode && (
-          <div className="fixed top-4 right-4 z-50 bg-card border border-border rounded-lg shadow-xl p-4 w-72 animate-in fade-in slide-in-from-top-2 duration-200">
-            <h3 className="font-bold text-lg mb-4 text-primary">{t(language, 'settings')}</h3>
-            <div className="space-y-4">
-              <div className="grid w-full items-center gap-1.5">
-                <Label htmlFor="settings-currency-symbol" className="text-sm">{t(language, 'currencySymbol')}</Label>
-                <Input
-                  id="settings-currency-symbol"
-                  value={currencySymbol}
-                  onChange={(e) => setCurrencySymbol(e.target.value)}
-                  className="w-20 h-9"
-                  placeholder="$"
-                />
-              </div>
-              <div className="grid w-full items-center gap-1.5">
-                <Label className="text-sm">{t(language, 'language')}</Label>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setLanguage('en')}
-                    className={cn(
-                      "flex-1 px-3 py-2 text-sm rounded-md border transition-colors",
-                      language === 'en'
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background border-border hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    🇬🇧 {t(language, 'english')}
-                  </button>
-                  <button
-                    onClick={() => setLanguage('da')}
-                    className={cn(
-                      "flex-1 px-3 py-2 text-sm rounded-md border transition-colors",
-                      language === 'da'
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background border-border hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    🇩🇰 {t(language, 'danish')}
-                  </button>
-                </div>
+        <div className="fixed top-4 right-4 z-50 bg-card border border-border rounded-lg shadow-xl p-4 w-72 animate-in fade-in slide-in-from-top-2 duration-200">
+          <h3 className="font-bold text-lg mb-4 text-primary">{t(language, 'settings')}</h3>
+          <div className="space-y-4">
+            <div className="grid w-full items-center gap-1.5">
+              <Label htmlFor="settings-currency-symbol" className="text-sm">{t(language, 'currencySymbol')}</Label>
+              <Input
+                id="settings-currency-symbol"
+                value={currencySymbol}
+                onChange={(e) => setCurrencySymbol(e.target.value)}
+                className="w-20 h-9"
+                placeholder="$"
+              />
+            </div>
+            <div className="grid w-full items-center gap-1.5">
+              <Label className="text-sm">{t(language, 'language')}</Label>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setLanguage('en')}
+                  className={cn(
+                    "flex-1 px-3 py-2 text-sm rounded-md border transition-colors",
+                    language === 'en'
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background border-border hover:bg-muted hover:text-foreground"
+                  )}
+                >
+                  🇬🇧 {t(language, 'english')}
+                </button>
+                <button
+                  onClick={() => setLanguage('da')}
+                  className={cn(
+                    "flex-1 px-3 py-2 text-sm rounded-md border transition-colors",
+                    language === 'da'
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background border-border hover:bg-muted hover:text-foreground"
+                  )}
+                >
+                  🇩🇰 {t(language, 'danish')}
+                </button>
               </div>
             </div>
           </div>
+        </div>
       )}
 
       {/* Bottom Right Button - Go to Final (during gameplay) */}
@@ -169,7 +169,7 @@ export default function Home() {
         <div className="fixed bottom-16 right-4 z-[60]">
           <Button
             variant="outline"
-            className="h-16 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-blue-900 bg-black/60 backdrop-blur-sm flex flex-col items-center gap-1"
+            className="h-16 border-primary text-primary hover:bg-primary hover:text-primary-foreground bg-black/60 backdrop-blur-sm flex flex-col items-center gap-1"
             onClick={() => setPhase('final-wager')}
           >
             <Trophy className="h-4 w-4" />
@@ -181,7 +181,7 @@ export default function Home() {
         <div className="fixed bottom-16 right-4 z-[60]">
           <Button
             variant="outline"
-            className="h-16 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-blue-900 bg-black/60 backdrop-blur-sm flex flex-col items-center gap-1"
+            className="h-16 border-primary text-primary hover:bg-primary hover:text-primary-foreground bg-black/60 backdrop-blur-sm flex flex-col items-center gap-1"
             onClick={() => setPhase('play')}
           >
             <ArrowLeft className="h-4 w-4" />
@@ -198,8 +198,8 @@ export default function Home() {
           className={cn(
             "h-8 w-8 rounded transition-colors",
             isScoreEditMode
-              ? "bg-yellow-400 text-blue-900 hover:bg-yellow-500"
-              : "text-white hover:bg-yellow-400 hover:text-blue-900"
+              ? "bg-primary text-primary-foreground hover:bg-primary/90"
+              : "text-foreground hover:bg-primary hover:text-primary-foreground"
           )}
           onClick={() => setScoreEditMode(!isScoreEditMode)}
           title="Toggle Score Editing"
@@ -212,8 +212,8 @@ export default function Home() {
           className={cn(
             "h-8 w-8 rounded transition-colors",
             isEditMode
-              ? "bg-yellow-400 text-blue-900 hover:bg-yellow-500"
-              : "text-white hover:bg-yellow-400 hover:text-blue-900"
+              ? "bg-primary text-primary-foreground hover:bg-primary/90"
+              : "text-foreground hover:bg-primary hover:text-primary-foreground"
           )}
           onClick={() => setEditMode(!isEditMode)}
           title={isEditMode ? "Close Editor" : "Open Editor"}
@@ -223,7 +223,7 @@ export default function Home() {
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 rounded transition-colors text-white bg-transparent hover:bg-yellow-400 hover:text-blue-900"
+          className="h-8 w-8 rounded transition-colors text-foreground bg-transparent hover:bg-primary hover:text-primary-foreground"
           onClick={() => {
             if (window.confirm(t(language, 'resetGameWarning'))) {
               resetGame();

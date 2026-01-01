@@ -1,4 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Oxfordy Quiz 🎓
+
+A sophisticated, academic-style quiz board application built with Next.js. Perfect for classrooms, team building, or game nights where you want a refined, "University Challenge" atmosphere.
+
+## Features
+
+- **🎓 Academic Theme**: A prestigious Oxford Blue and Gold aesthetic with serif typography (`Libre Baskerville`).
+- **✏️ Fully Editable**: Click on any text (categories, questions, answers, scores) to edit it instantly.
+- **📸 Image Support**: Easily toggle questions between text and image modes.
+- **🏆 Scoreboard**: Track scores for up to 3 teams with a clean, readable display.
+- **💾 Save & Load**:
+  - Auto-saves your progress locally.
+  - Export games to JSON to share or backup.
+  - Import existing games to play instantly.
+- **🏁 Final Round**: A dedicated "Final Wager" round to decide the winner.
+- **📱 Responsive**: Works beautifully on large screens and projectors.
 
 ## Getting Started
 
@@ -8,29 +23,37 @@ First, run the development server:
 npm run dev
 # or
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) with your browser to start the quiz.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How to Play
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1.  **Create a Game**: Click "Create New Game" to start fresh or use the Edit Panel to customize categories.
+2.  **Edit Content**:
+    *   Click the **Edit Icon** (pencil) in the bottom right to open the side panel.
+    *   Customize category titles, questions, answers, and point values.
+    *   Set the "Final Round" question and answer.
+3.  **Play**:
+    *   Teams choose a category and point value.
+    *   Click the card to reveal the question.
+    *   Click "Reveal Answer" to show the correct response.
+    *   Award points to the correct team (or deduct for incorrect answers).
+    *   When all questions are done, proceed to the **Final Round**.
 
-## Learn More
+## Customization
 
-To learn more about Next.js, take a look at the following resources:
+- **Language**: Toggle between English (🇬🇧) and Danish (🇩🇰) in the settings.
+- **Currency**: Customize the currency symbol (e.g., $, £, €, points).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tech Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Framework**: [Next.js](https://nextjs.org/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **State Management**: [Zustand](https://github.com/pmndrs/zustand)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Fonts**: [Geist](https://vercel.com/font) & [Libre Baskerville](https://fonts.google.com/specimen/Libre+Baskerville)
 
-## Deploy on Vercel
+## License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is open source and available for personal and educational use. Based on the classic grid-based quiz show format.

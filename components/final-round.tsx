@@ -9,7 +9,7 @@ import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/translations";
 
-export function FinalJeopardy() {
+export function FinalRound() {
     const {
         phase,
         setPhase,
@@ -63,7 +63,7 @@ export function FinalJeopardy() {
         const amount = team.wager || 0;
         const change = correct ? amount : -amount;
         updateTeamScore(teamId, change);
-        
+
         // Show the change indicator
         setScoreChanges(prev => ({ ...prev, [teamId]: change }));
     };
@@ -84,7 +84,7 @@ export function FinalJeopardy() {
     };
 
     // Calculate winner
-    const winner = teams.length > 0 ? teams.reduce((prev, current) => 
+    const winner = teams.length > 0 ? teams.reduce((prev, current) =>
         (current.score > prev.score) ? current : prev
     ) : null;
 
@@ -127,16 +127,16 @@ export function FinalJeopardy() {
 
                 {/* Winner Display */}
                 <div className="relative z-10 flex flex-col items-center justify-center text-center space-y-8 animate-in zoom-in-95 fade-in duration-1000">
-                    <div className="text-6xl md:text-8xl font-display font-bold text-yellow-400 animate-bounce mb-4">
+                    <div className="text-6xl md:text-8xl font-display font-bold text-primary animate-bounce mb-4">
                         🏆
                     </div>
-                    <h1 className="text-5xl md:text-7xl font-display font-bold text-yellow-400 uppercase tracking-widest animate-pulse">
+                    <h1 className="text-5xl md:text-7xl font-display font-bold text-primary uppercase tracking-widest animate-pulse">
                         Winner!
                     </h1>
-                    <div className="text-4xl md:text-6xl font-display font-bold text-white mt-8">
+                    <div className="text-4xl md:text-6xl font-display font-bold text-foreground mt-8">
                         {winner.name}
                     </div>
-                    <div className="text-3xl md:text-5xl font-display font-bold text-yellow-400 mt-4">
+                    <div className="text-3xl md:text-5xl font-display font-bold text-primary mt-4">
                         {currencySymbol}{winner.score.toLocaleString()}
                     </div>
 
@@ -144,7 +144,7 @@ export function FinalJeopardy() {
                     {showNewGameButton && (
                         <Button
                             size="lg"
-                            className="mt-12 bg-yellow-400 text-blue-900 hover:bg-yellow-500 font-bold text-2xl px-12 py-6 animate-in fade-in slide-in-from-bottom-4 duration-1000"
+                            className="mt-12 bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-2xl px-12 py-6 animate-in fade-in slide-in-from-bottom-4 duration-1000"
                             onClick={handleNewGame}
                         >
                             New Game
@@ -157,17 +157,17 @@ export function FinalJeopardy() {
 
     if (phase === 'final-wager') {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-8 text-white pt-16">
-                <h2 className="text-4xl text-yellow-400 font-display uppercase tracking-widest animate-pulse">{t(language, 'finalCategory')}</h2>
-                <Card className="p-8 text-5xl font-bold bg-blue-900 border-white text-center shadow-2xl">
+            <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-8 text-foreground pt-16">
+                <h2 className="text-4xl text-primary font-display uppercase tracking-widest animate-pulse">{t(language, 'finalCategory')}</h2>
+                <Card className="p-8 text-5xl font-bold bg-card border-border text-center shadow-2xl text-card-foreground">
                     {finalCategory}
                 </Card>
 
-                <div className="text-white/50 mt-8">
+                <div className="text-muted-foreground mt-8">
                     {t(language, 'teamsWritingWagers')}
                 </div>
 
-                <Button onClick={handleWagerSubmit} size="lg" className="bg-yellow-400 text-blue-900 font-bold text-xl px-12 mt-8">
+                <Button onClick={handleWagerSubmit} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-12 mt-8">
                     {t(language, 'revealQuestion')}
                 </Button>
             </div>
@@ -176,17 +176,17 @@ export function FinalJeopardy() {
 
     if (phase === 'final-question') {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-8 text-white px-4">
-                <div className="text-2xl text-yellow-400 font-display uppercase tracking-widest mb-4">{t(language, 'finalJeopardyQuestion')}</div>
+            <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-8 text-foreground px-4">
+                <div className="text-2xl text-primary font-display uppercase tracking-widest mb-4">{t(language, 'finalRoundQuestion')}</div>
                 <div className="text-4xl md:text-6xl font-bold font-display text-center leading-snug max-w-5xl">
                     {finalQuestion}
                 </div>
 
-                <div className="text-white/50 animate-bounce mt-12">
+                <div className="text-muted-foreground animate-bounce mt-12">
                     {t(language, 'teamsWritingAnswers')}
                 </div>
 
-                <Button onClick={handleAnswerSubmit} size="lg" className="bg-yellow-400 text-blue-900 font-bold text-xl px-12">
+                <Button onClick={handleAnswerSubmit} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-12">
                     {t(language, 'revealAnswer')}
                 </Button>
             </div>
@@ -195,35 +195,35 @@ export function FinalJeopardy() {
 
     if (phase === 'final-scoring') {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-8 text-white w-full max-w-6xl mx-auto">
-                <div className="text-2xl text-yellow-400 font-display uppercase tracking-widest mb-4">{t(language, 'correctAnswer')}</div>
-                <div className="text-4xl md:text-5xl font-bold bg-green-900/50 p-6 rounded-xl border border-green-400">
+            <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-8 text-foreground w-full max-w-6xl mx-auto">
+                <div className="text-2xl text-primary font-display uppercase tracking-widest mb-4">{t(language, 'correctAnswer')}</div>
+                <div className="text-4xl md:text-5xl font-bold bg-secondary text-secondary-foreground p-6 rounded-xl border border-border">
                     {finalAnswer}
                 </div>
 
                 <div className="grid grid-cols-3 gap-8 w-full mt-8">
                     {teams.map(team => (
-                        <Card key={team.id} className="bg-blue-900 border-white/20 p-6 flex flex-col gap-4 items-center">
-                            <h3 className="text-2xl font-bold text-yellow-400">{team.name}</h3>
-                            
+                        <Card key={team.id} className="bg-card border-border p-6 flex flex-col gap-4 items-center shadow-lg">
+                            <h3 className="text-2xl font-bold text-card-foreground">{team.name}</h3>
+
                             <div className="w-full space-y-2">
                                 {(() => {
                                     const maxWager = Math.max(0, team.score);
                                     return (
                                         <>
-                                            <Label className="text-sm text-yellow-400">{t(language, 'wager')} (Max: {maxWager})</Label>
+                                            <Label className="text-sm text-muted-foreground">{t(language, 'wager')} (Max: {maxWager})</Label>
                                             <Input
                                                 type="number"
                                                 placeholder={t(language, 'wager')}
                                                 value={wagerInputs[team.id] !== undefined ? wagerInputs[team.id] : (team.wager !== undefined ? team.wager.toString() : '')}
                                                 min={0}
                                                 max={maxWager}
-                                                className="bg-white/10 text-white border-white/20 text-center text-lg"
+                                                className="bg-black/20 text-foreground border-border/50 text-center text-lg"
                                                 onChange={(e) => {
                                                     const inputValue = e.target.value;
                                                     // Update local state for free typing
                                                     setWagerInputs(prev => ({ ...prev, [team.id]: inputValue }));
-                                                    
+
                                                     // Update store only when we have a valid number
                                                     if (inputValue === '') {
                                                         updateTeamWager(team.id, 0);

@@ -30,7 +30,7 @@ export function QuestionModal() {
             setScoreChanges({});
             setShowImageReveal(false);
             setRevealPercent(0);
-            
+
             // Push history state when question opens
             window.history.pushState({ modal: 'question' }, '', window.location.href);
             historyStackRef.current = ['question'];
@@ -59,11 +59,11 @@ export function QuestionModal() {
     useEffect(() => {
         const handlePopState = () => {
             const stack = historyStackRef.current;
-            
+
             if (stack.length === 0) return;
-            
+
             const currentState = stack[stack.length - 1];
-            
+
             if (currentState === 'answer') {
                 // Go back from answer to image reveal
                 setShowAnswer(false);
@@ -99,10 +99,10 @@ export function QuestionModal() {
         const multiplier = correct ? 1 : -1;
         const change = question.points * multiplier;
         updateTeamScore(teamId, change);
-        
+
         // Show the change indicator
         setScoreChanges(prev => ({ ...prev, [teamId]: change }));
-        
+
         // Close after a short delay if correct, to let the animation play
         if (correct) {
             setTimeout(() => {
@@ -126,17 +126,17 @@ export function QuestionModal() {
     if (showImageReveal && isImageQuestion) {
         return (
             <Dialog open={!!currentQuestion} onOpenChange={(open) => !open && handleClose()}>
-                <DialogContent className="max-w-5xl! min-h-[80vh] flex flex-col bg-blue-900 border-yellow-400 border-4 text-white">
+                <DialogContent className="max-w-5xl! min-h-[80vh] flex flex-col bg-card border-border border-2 text-foreground">
                     {/* Back arrow button - top right, next to close X */}
                     <button
                         onClick={() => window.history.back()}
-                        className="absolute top-4 right-12 rounded-sm opacity-70 transition-opacity hover:opacity-100 text-white"
+                        className="absolute top-4 right-12 rounded-sm opacity-70 transition-opacity hover:opacity-100 text-foreground"
                         title={t(language, 'back')}
                     >
                         <ArrowLeft className="h-4 w-4" />
                     </button>
                     <DialogHeader>
-                        <DialogTitle className="text-2xl text-yellow-400 font-display uppercase tracking-widest mb-[-15px]">
+                        <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px]">
                             {category.title} - {currencySymbol}{question.points}
                         </DialogTitle>
                     </DialogHeader>
@@ -147,15 +147,15 @@ export function QuestionModal() {
                                 {/* Image container with reveal effect */}
                                 <div className="relative w-full max-w-2xl flex items-center justify-center">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img 
-                                        src={question.imageUrl} 
-                                        alt="Question" 
+                                    <img
+                                        src={question.imageUrl}
+                                        alt="Question"
                                         className="max-w-full max-h-[55vh] w-auto h-auto object-contain"
                                         style={{
                                             clipPath: `inset(${100 - revealPercent}% 0 0 0)`,
                                         }}
                                     />
-                                    
+
                                     {/* Reveal percentage indicator */}
                                     <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm font-bold">
                                         {revealPercent}%
@@ -170,9 +170,9 @@ export function QuestionModal() {
                                         max="100"
                                         value={revealPercent}
                                         onChange={(e) => setRevealPercent(Number(e.target.value))}
-                                        className="w-full h-4 bg-blue-800 rounded-lg appearance-none cursor-pointer slider-thumb"
+                                        className="w-full h-4 bg-secondary rounded-lg appearance-none cursor-pointer slider-thumb"
                                         style={{
-                                            background: `linear-gradient(to right, #facc15 0%, #facc15 ${revealPercent}%, #1e40af ${revealPercent}%, #1e40af 100%)`
+                                            background: `linear-gradient(to right, var(--primary) 0%, var(--primary) ${revealPercent}%, var(--muted) ${revealPercent}%, var(--muted) 100%)`
                                         }}
                                     />
                                 </div>
@@ -188,9 +188,9 @@ export function QuestionModal() {
                     <DialogFooter className="w-full flex-col gap-4 mt-auto pb-4">
                         {!showAnswer ? (
                             <div className="flex justify-center">
-                                <Button 
-                                    onClick={() => setShowAnswer(true)} 
-                                    className="bg-yellow-400 text-blue-900 hover:bg-yellow-500 font-bold text-xl px-8 py-6"
+                                <Button
+                                    onClick={() => setShowAnswer(true)}
+                                    className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-8 py-6"
                                 >
                                     {t(language, 'revealAnswer')}
                                 </Button>
@@ -201,12 +201,12 @@ export function QuestionModal() {
                                     {teams.map(team => (
                                         <div key={team.id} className="flex flex-col gap-2 p-3 bg-black/20 rounded-lg">
                                             <div className="text-center text-2xl font-bold font-display">{team.name}</div>
-                                            <div className="text-center text-3xl text-yellow-400 font-bold relative">
+                                            <div className="text-center text-3xl text-primary font-bold relative">
                                                 {currencySymbol}{team.score}
                                                 {scoreChanges[team.id] && (
                                                     <span className={cn(
                                                         "absolute left-full ml-2 text-4xl font-bold animate-in fade-in slide-in-from-right-2 duration-500",
-                                                        scoreChanges[team.id] > 0 ? "text-green-400" : "text-red-400"
+                                                        scoreChanges[team.id] > 0 ? "text-green-500" : "text-destructive"
                                                     )}>
                                                         {scoreChanges[team.id] > 0 ? '+' : ''}{currencySymbol}{Math.abs(scoreChanges[team.id])}
                                                     </span>
@@ -239,9 +239,9 @@ export function QuestionModal() {
     // Standard question view
     return (
         <Dialog open={!!currentQuestion} onOpenChange={(open) => !open && handleClose()}>
-            <DialogContent className="max-w-5xl! min-h-[50vh] flex flex-col bg-blue-900 border-yellow-400 border-4 text-white">
+            <DialogContent className="max-w-5xl! min-h-[50vh] flex flex-col bg-card border-border border-2 text-foreground">
                 <DialogHeader>
-                    <DialogTitle className="text-2xl text-yellow-400 font-display uppercase tracking-widest mb-[-15px]">
+                    <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px]">
                         {category.title} - {currencySymbol}{question.points}
                     </DialogTitle>
                 </DialogHeader>
@@ -256,14 +256,14 @@ export function QuestionModal() {
                     {!showAnswer ? (
                         <div className="flex justify-center gap-4">
                             {isImageQuestion ? (
-                                <Button 
-                                    onClick={() => setShowImageReveal(true)} 
-                                    className="bg-yellow-400 text-blue-900 hover:bg-yellow-500 font-bold text-xl px-8 py-6"
+                                <Button
+                                    onClick={() => setShowImageReveal(true)}
+                                    className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-8 py-6"
                                 >
                                     <Image className="w-6 h-6 mr-2" /> {t(language, 'goToImage')}
                                 </Button>
                             ) : (
-                                <Button onClick={() => setShowAnswer(true)} className="bg-yellow-400 text-blue-900 hover:bg-yellow-500 font-bold text-xl px-8 py-6">
+                                <Button onClick={() => setShowAnswer(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-8 py-6">
                                     {t(language, 'showAnswer')}
                                 </Button>
                             )}
@@ -274,12 +274,12 @@ export function QuestionModal() {
                                 {teams.map(team => (
                                     <div key={team.id} className="flex flex-col gap-2 p-3 bg-black/20 rounded-lg">
                                         <div className="text-center text-2xl font-bold font-display">{team.name}</div>
-                                        <div className="text-center text-3xl text-yellow-400 font-bold relative">
+                                        <div className="text-center text-3xl text-primary font-bold relative">
                                             {currencySymbol}{team.score}
                                             {scoreChanges[team.id] && (
                                                 <span className={cn(
                                                     "absolute left-full ml-2 text-4xl font-bold animate-in fade-in slide-in-from-right-2 duration-500",
-                                                    scoreChanges[team.id] > 0 ? "text-green-400" : "text-red-400"
+                                                    scoreChanges[team.id] > 0 ? "text-green-500" : "text-destructive"
                                                 )}>
                                                     {scoreChanges[team.id] > 0 ? '+' : ''}{currencySymbol}{Math.abs(scoreChanges[team.id])}
                                                 </span>

@@ -12,38 +12,39 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-import { Oswald } from "next/font/google";
-const oswald = Oswald({
-  variable: "--font-oswald",
+import { Libre_Baskerville } from "next/font/google";
+const libreBaskerville = Libre_Baskerville({
+  weight: ['400', '700'],
+  variable: "--font-libre",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Quiz Board - Jeopardy-Style Trivia Game",
-  description: "Create and play interactive jeopardy-style quiz games with text and image questions. Perfect for game nights, classrooms, and team events. Features customizable categories, scoring, and Final Jeopardy rounds.",
+  title: "The Oxfordy Quiz - Academic Trivia Challenge",
+  description: "A distinguished quiz game inspired by classic academic challenges. Featuring text and image questions in a refined, university-style format.",
   manifest: "/manifest.json",
-  keywords: ["quiz", "trivia", "game", "jeopardy-style", "quiz board", "team game", "classroom game", "party game", "image questions"],
-  authors: [{ name: "Quiz Board" }],
-  creator: "Quiz Board",
+  keywords: ["quiz", "trivia", "academic", "university challenge", "oxford", "classroom game", "knowledge"],
+  authors: [{ name: "The Oxfordy Quiz" }],
+  creator: "Oxfordy",
   openGraph: {
     type: "website",
     locale: "en_US",
-    title: "Quiz Board - Jeopardy-Style Trivia Game",
-    description: "Create and play interactive jeopardy-style quiz games with text and image questions. Perfect for game nights, classrooms, and team events.",
-    siteName: "Quiz Board",
+    title: "The Oxfordy Quiz - Academic Trivia Challenge",
+    description: "A distinguished quiz game inspired by classic academic challenges.",
+    siteName: "The Oxfordy Quiz",
     images: [
       {
         url: "/icon-512.png",
         width: 512,
         height: 512,
-        alt: "Quiz Board - Jeopardy-Style Trivia Game",
+        alt: "The Oxfordy Quiz",
       },
     ],
   },
   twitter: {
     card: "summary",
-    title: "Quiz Board - Jeopardy-Style Trivia Game",
-    description: "Create and play interactive jeopardy-style quiz games with text and image questions. Perfect for game nights and team events.",
+    title: "The Oxfordy Quiz - Academic Trivia Challenge",
+    description: "A distinguished quiz game inspired by classic academic challenges.",
     images: ["/icon-512.png"],
   },
   icons: {
@@ -82,7 +83,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${oswald.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${libreBaskerville.variable} antialiased`}
       >
         {children}
         <script

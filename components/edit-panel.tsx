@@ -183,11 +183,11 @@ export function EditPanel() {
                 style={{ width: `${width}px` }}
             >
                 <div
-                    className="fixed top-0 left-0 w-1.5 h-screen cursor-w-resize hover:bg-yellow-400/50 active:bg-yellow-400 z-[51]"
+                    className="fixed top-0 left-0 w-1.5 h-screen cursor-w-resize hover:bg-primary/50 active:bg-primary z-[51]"
                     style={{ left: `calc(100vw - ${width}px)` }}
                     onMouseDown={() => setIsResizing(true)}
                 >
-                    <div className="fixed top-1/2 -translate-y-1/2 h-12 w-1 bg-border rounded hover:bg-yellow-400/80" style={{ left: `calc(100vw - ${width}px + 2px)` }} />
+                    <div className="fixed top-1/2 -translate-y-1/2 h-12 w-1 bg-border rounded hover:bg-primary/80" style={{ left: `calc(100vw - ${width}px + 2px)` }} />
                 </div>
 
                 <h2 className="text-2xl font-bold font-display mb-4 text-primary ml-2">Game Editor</h2>
@@ -526,7 +526,7 @@ export function EditPanel() {
                             onClick={() => toggleSection('final')}
                             className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
                         >
-                            {t(language, 'finalJeopardy')}
+                            {t(language, 'finalRound')}
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['final'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
                         </button>
                         {!collapsedSections['final'] && (
