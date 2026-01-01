@@ -22,7 +22,7 @@ export function EditPanel() {
         finalCategory,
         finalQuestion,
         finalAnswer,
-        setFinalJeopardyData,
+        setFinalRoundData,
         savedGames,
         saveGame,
         loadGame,
@@ -536,7 +536,7 @@ export function EditPanel() {
                                     <Input
                                         id="final-cat"
                                         value={finalCategory}
-                                        onChange={(e) => setFinalJeopardyData(e.target.value, finalQuestion, finalAnswer)}
+                                        onChange={(e) => setFinalRoundData(e.target.value, finalQuestion, finalAnswer)}
                                         placeholder={t(language, 'finalCategoryPlaceholder')}
                                         className="text-lg!"
                                     />
@@ -546,7 +546,7 @@ export function EditPanel() {
                                     <Textarea
                                         id="final-q"
                                         value={finalQuestion}
-                                        onChange={(e) => setFinalJeopardyData(finalCategory, e.target.value, finalAnswer)}
+                                        onChange={(e) => setFinalRoundData(finalCategory, e.target.value, finalAnswer)}
                                         placeholder={t(language, 'finalQuestionPlaceholder')}
                                         className="min-h-[60px] text-lg!"
                                     />
@@ -556,7 +556,7 @@ export function EditPanel() {
                                     <Textarea
                                         id="final-a"
                                         value={finalAnswer}
-                                        onChange={(e) => setFinalJeopardyData(finalCategory, finalQuestion, e.target.value)}
+                                        onChange={(e) => setFinalRoundData(finalCategory, finalQuestion, e.target.value)}
                                         placeholder={t(language, 'finalAnswerPlaceholder')}
                                         className="min-h-[60px] text-lg!"
                                     />

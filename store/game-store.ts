@@ -77,7 +77,7 @@ interface GameState {
   updateTeamName: (teamId: string, name: string) => void;
   updateTeamWager: (teamId: string, wager: number) => void;
   updateTeamFinalAnswer: (teamId: string, answer: string) => void;
-  setFinalJeopardyData: (category: string, question: string, answer: string) => void;
+  setFinalRoundData: (category: string, question: string, answer: string) => void;
   resetGame: () => void;
   createNewGame: () => void;
 
@@ -221,8 +221,8 @@ export const useGameStore = create<GameState>()(
           ),
         })),
 
-      setFinalJeopardyData: (category, question, answer) =>
-        set({ finalCategory: category, finalQuestion: question, finalAnswer: answer }),
+      setFinalRoundData: (category, question, answer) =>
+        set(() => ({ finalCategory: category, finalQuestion: question, finalAnswer: answer })),
 
       resetGame: () =>
         set({
@@ -314,32 +314,32 @@ export const useGameStore = create<GameState>()(
       }
     }),
     {
-      name: 'jeopardy-storage',
+      name: 'oxfordy-storage',
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<GameState> | undefined;
-        
+
         // Ensure preloaded games are always present in savedGames
         const existingSavedGames = persisted?.savedGames || [];
         const mergedSavedGames = [...preloadedGames];
-        
+
         // Add any user-saved games that aren't preloaded
         for (const game of existingSavedGames) {
           if (!preloadedGames.some(p => p.name === game.name)) {
             mergedSavedGames.push(game);
           }
         }
-        
+
         // Sort by savedAt (most recent first)
         mergedSavedGames.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
-        
+
         // Find the most recent game to use as default
         const mostRecentGame = mergedSavedGames[0];
-        
+
         // Check if persisted state has a "real" game loaded (not empty placeholder)
         // If the game title matches a saved game, use persisted state; otherwise load most recent
-        const hasRealGame = persisted?.gameTitle && 
+        const hasRealGame = persisted?.gameTitle &&
           mergedSavedGames.some(g => g.name === persisted.gameTitle);
-        
+
         if (hasRealGame && persisted) {
           // User has a real game, keep their state but ensure savedGames includes preloaded
           return {
