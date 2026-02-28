@@ -19,6 +19,7 @@ export function EditPanel() {
         isEditMode,
         setEditMode,
         currencySymbol,
+        setCurrencySymbol,
         finalCategory,
         finalQuestion,
         finalAnswer,
@@ -400,6 +401,17 @@ export function EditPanel() {
                             </div>
                         )}
                     </section>
+
+                    <div className="grid w-full items-center gap-1.5 ml-0">
+                        <Label htmlFor="editor-currency-symbol" className="text-sm text-muted-foreground">{t(language, 'currencySymbol')}</Label>
+                        <Input
+                            id="editor-currency-symbol"
+                            value={currencySymbol}
+                            onChange={(e) => setCurrencySymbol(e.target.value)}
+                            className="w-20 h-9"
+                            placeholder="$"
+                        />
+                    </div>
 
                     <section className="bg-muted/10 p-2 rounded-lg border border-border/30">
                         <button

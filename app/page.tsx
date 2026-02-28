@@ -23,7 +23,6 @@ export default function Home() {
     gameTitle,
     language, setLanguage,
     fontSize,
-    currencySymbol, setCurrencySymbol,
     currentQuestion
   } = useGameStore();
 
@@ -124,16 +123,6 @@ export default function Home() {
         <div className="fixed top-4 right-4 z-50 bg-card border border-border rounded-lg shadow-xl p-4 w-72 animate-in fade-in slide-in-from-top-2 duration-200">
           <h3 className="font-bold text-lg mb-4 text-primary">{t(language, 'settings')}</h3>
           <div className="space-y-4">
-            <div className="grid w-full items-center gap-1.5">
-              <Label htmlFor="settings-currency-symbol" className="text-sm">{t(language, 'currencySymbol')}</Label>
-              <Input
-                id="settings-currency-symbol"
-                value={currencySymbol}
-                onChange={(e) => setCurrencySymbol(e.target.value)}
-                className="w-20 h-9"
-                placeholder="$"
-              />
-            </div>
             <div className="grid w-full items-center gap-1.5">
               <Label className="text-sm">{t(language, 'language')}</Label>
               <div className="flex gap-2">
