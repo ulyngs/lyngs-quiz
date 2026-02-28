@@ -144,38 +144,42 @@ export function QuestionModal() {
                     <div className="flex-1 flex flex-col items-center justify-center w-full py-4 gap-6">
                         {!showAnswer ? (
                             <>
-                                {/* Image container with reveal effect */}
-                                <div className="relative w-full max-w-2xl flex items-center justify-center">
+                                {/* Image container with optional reveal effect */}
+                                <div className="relative w-full flex-1 flex items-center justify-center">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                         src={question.imageUrl}
                                         alt="Question"
-                                        className="max-w-full max-h-[55vh] w-auto h-auto object-contain"
-                                        style={{
+                                        className="max-w-full max-h-[85vh] w-auto h-auto object-contain"
+                                        style={question.gradualReveal ? {
                                             clipPath: `inset(${100 - revealPercent}% 0 0 0)`,
-                                        }}
+                                        } : undefined}
                                     />
 
                                     {/* Reveal percentage indicator */}
-                                    <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm font-bold">
-                                        {revealPercent}%
-                                    </div>
+                                    {question.gradualReveal && (
+                                        <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm font-bold">
+                                            {revealPercent}%
+                                        </div>
+                                    )}
                                 </div>
 
-                                {/* Slider */}
-                                <div className="w-full max-w-2xl px-4">
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="100"
-                                        value={revealPercent}
-                                        onChange={(e) => setRevealPercent(Number(e.target.value))}
-                                        className="w-full h-4 bg-secondary rounded-lg appearance-none cursor-pointer slider-thumb"
-                                        style={{
-                                            background: `linear-gradient(to right, var(--primary) 0%, var(--primary) ${revealPercent}%, var(--muted) ${revealPercent}%, var(--muted) 100%)`
-                                        }}
-                                    />
-                                </div>
+                                {/* Slider - only for gradual reveal */}
+                                {question.gradualReveal && (
+                                    <div className="w-full max-w-2xl px-4">
+                                        <input
+                                            type="range"
+                                            min="0"
+                                            max="100"
+                                            value={revealPercent}
+                                            onChange={(e) => setRevealPercent(Number(e.target.value))}
+                                            className="w-full h-4 bg-secondary rounded-lg appearance-none cursor-pointer slider-thumb"
+                                            style={{
+                                                background: `linear-gradient(to right, var(--primary) 0%, var(--primary) ${revealPercent}%, var(--muted) ${revealPercent}%, var(--muted) 100%)`
+                                            }}
+                                        />
+                                    </div>
+                                )}
                             </>
                         ) : (
                             /* Answer section - replaces the image */
@@ -257,7 +261,7 @@ export function QuestionModal() {
                     </div>
                 </div>
 
-                <DialogFooter className="w-full flex-col gap-4 mt-auto pb-4">
+                <DialogFooter className="w-full flex-col items-center sm:flex-col sm:items-center gap-4 mt-auto pb-4">
                     {!showAnswer ? (
                         <div className="flex justify-center gap-4">
                             {isImageQuestion ? (

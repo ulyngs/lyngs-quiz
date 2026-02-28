@@ -17,6 +17,7 @@ export interface Question {
   dailyDouble?: boolean;
   questionType?: QuestionType;
   imageUrl?: string;
+  gradualReveal?: boolean;
 }
 
 export interface Category {

@@ -23,7 +23,8 @@ export default function Home() {
     gameTitle,
     language, setLanguage,
     fontSize,
-    currencySymbol, setCurrencySymbol
+    currencySymbol, setCurrencySymbol,
+    currentQuestion
   } = useGameStore();
 
   // Prevent hydration errors with simple mounted check
@@ -165,7 +166,7 @@ export default function Home() {
       )}
 
       {/* Bottom Right Button - Go to Final (during gameplay) */}
-      {phase === 'play' && (
+      {phase === 'play' && !currentQuestion && (
         <div className="fixed bottom-16 right-4 z-[60]">
           <Button
             variant="outline"
@@ -177,7 +178,7 @@ export default function Home() {
           </Button>
         </div>
       )}
-      {phase !== 'intro' && phase !== 'play' && (
+      {phase !== 'intro' && phase !== 'play' && !currentQuestion && (
         <div className="fixed bottom-16 right-4 z-[60]">
           <Button
             variant="outline"
@@ -191,58 +192,60 @@ export default function Home() {
       )}
 
       {/* Toggle Buttons (Bottom Right) */}
-      <div className="fixed bottom-4 right-4 z-[60] flex items-center gap-1 bg-black/60 p-1 rounded-lg border border-white/10 backdrop-blur-sm">
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "h-8 w-8 rounded transition-colors",
-            isScoreEditMode
-              ? "bg-primary text-primary-foreground hover:bg-primary/90"
-              : "text-foreground hover:bg-primary hover:text-primary-foreground"
-          )}
-          onClick={() => {
-            const next = !isScoreEditMode;
-            setScoreEditMode(next);
-            if (next) setEditMode(false);
-          }}
-          title="Toggle Score Editing"
-        >
-          <Settings2 className="w-4 h-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "h-8 w-8 rounded transition-colors",
-            isEditMode
-              ? "bg-primary text-primary-foreground hover:bg-primary/90"
-              : "text-foreground hover:bg-primary hover:text-primary-foreground"
-          )}
-          onClick={() => {
-            const next = !isEditMode;
-            setEditMode(next);
-            if (next) setScoreEditMode(false);
-          }}
-          title={isEditMode ? "Close Editor" : "Open Editor"}
-        >
-          <Edit2 className="w-4 h-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 rounded transition-colors text-foreground bg-transparent hover:bg-primary hover:text-primary-foreground"
-          onClick={() => {
-            if (window.confirm(t(language, 'resetGameWarning'))) {
-              resetGame();
-              setPhase('intro');
-            }
-          }}
-          title={t(language, 'resetAll')}
-        >
-          <RotateCcw className="w-4 h-4" />
-        </Button>
-      </div>
+      {!currentQuestion && (
+        <div className="fixed bottom-4 right-4 z-[60] flex items-center gap-1 bg-black/60 p-1 rounded-lg border border-white/10 backdrop-blur-sm">
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "h-8 w-8 rounded transition-colors",
+              isScoreEditMode
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "text-foreground hover:bg-primary hover:text-primary-foreground"
+            )}
+            onClick={() => {
+              const next = !isScoreEditMode;
+              setScoreEditMode(next);
+              if (next) setEditMode(false);
+            }}
+            title="Toggle Score Editing"
+          >
+            <Settings2 className="w-4 h-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "h-8 w-8 rounded transition-colors",
+              isEditMode
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "text-foreground hover:bg-primary hover:text-primary-foreground"
+            )}
+            onClick={() => {
+              const next = !isEditMode;
+              setEditMode(next);
+              if (next) setScoreEditMode(false);
+            }}
+            title={isEditMode ? "Close Editor" : "Open Editor"}
+          >
+            <Edit2 className="w-4 h-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 rounded transition-colors text-foreground bg-transparent hover:bg-primary hover:text-primary-foreground"
+            onClick={() => {
+              if (window.confirm(t(language, 'resetGameWarning'))) {
+                resetGame();
+                setPhase('intro');
+              }
+            }}
+            title={t(language, 'resetAll')}
+          >
+            <RotateCcw className="w-4 h-4" />
+          </Button>
+        </div>
+      )}
 
       {/* Reset Button (Hidden usually, purely for debug or host) -> Maybe adding it near switch */}
       <div className="fixed top-4 left-4 opacity-0 hover:opacity-100 transition-opacity">

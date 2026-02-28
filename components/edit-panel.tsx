@@ -588,6 +588,16 @@ export function EditPanel() {
                                                                 placeholder="https://example.com/image.jpg"
                                                                 className="text-sm!"
                                                             />
+                                                            {/* Gradual reveal checkbox */}
+                                                            <label className="flex items-center gap-2 cursor-pointer">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={q.gradualReveal ?? false}
+                                                                    onChange={(e) => updateQuestion(cat.id, q.id, { gradualReveal: e.target.checked })}
+                                                                    className="rounded border-border"
+                                                                />
+                                                                <span className="text-sm text-muted-foreground">{t(language, 'revealGradually')}</span>
+                                                            </label>
                                                         </div>
                                                     )}
                                                     <div className="space-y-1">
