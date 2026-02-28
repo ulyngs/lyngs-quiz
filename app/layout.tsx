@@ -20,6 +20,7 @@ const libreBaskerville = Libre_Baskerville({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://oxfordy.vercel.app"),
   title: "The Oxfordy Quiz - Academic Trivia Challenge",
   description: "A distinguished quiz game inspired by classic academic challenges. Featuring text and image questions in a refined, university-style format.",
   manifest: "/manifest.json",

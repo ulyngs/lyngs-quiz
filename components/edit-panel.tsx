@@ -41,6 +41,7 @@ export function EditPanel() {
     const [recentlySaved, setRecentlySaved] = useState<string | null>(null);
     const [deletingGame, setDeletingGame] = useState<string | null>(null);
     const [sortBy, setSortBy] = useState<'date' | 'name'>('date');
+    const [dragOverQuestionId, setDragOverQuestionId] = useState<string | null>(null);
     const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({
         'save-restore': false,
         'categories': false,
@@ -493,13 +494,99 @@ export function EditPanel() {
                                                         />
                                                     </div>
                                                     {q.questionType === 'image' && (
-                                                        <div className="space-y-1 mb-[-6px]">
-                                                            <Label className="text-lg">{t(language, 'imageUrl')}</Label>
+                                                        <div
+                                                            className={cn(
+                                                                "space-y-2 mb-[-6px] rounded-lg p-2 border-2 border-dashed transition-colors",
+                                                                dragOverQuestionId === q.id
+                                                                    ? "border-primary bg-primary/10"
+                                                                    : q.imageUrl
+                                                                        ? "border-border/50"
+                                                                        : "border-muted-foreground/30"
+                                                            )}
+                                                            onDragOver={(e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                            }}
+                                                            onDragEnter={(e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                                setDragOverQuestionId(q.id);
+                                                            }}
+                                                            onDragLeave={(e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                                                                    setDragOverQuestionId(null);
+                                                                }
+                                                            }}
+                                                            onDrop={(e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                                setDragOverQuestionId(null);
+                                                                const file = e.dataTransfer.files?.[0];
+                                                                if (file && file.type.startsWith('image/')) {
+                                                                    const reader = new FileReader();
+                                                                    reader.onload = (ev) => {
+                                                                        const dataUrl = ev.target?.result as string;
+                                                                        updateQuestion(cat.id, q.id, { imageUrl: dataUrl });
+                                                                    };
+                                                                    reader.readAsDataURL(file);
+                                                                }
+                                                            }}
+                                                        >
+                                                            {/* Image preview */}
+                                                            {q.imageUrl && (
+                                                                <div className="relative inline-block">
+                                                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                                    <img
+                                                                        src={q.imageUrl}
+                                                                        alt="Preview"
+                                                                        className="max-h-32 max-w-full rounded border border-border object-contain"
+                                                                    />
+                                                                    <button
+                                                                        onClick={() => updateQuestion(cat.id, q.id, { imageUrl: '' })}
+                                                                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
+                                                                        title={t(language, 'removeImage')}
+                                                                    >
+                                                                        ×
+                                                                    </button>
+                                                                </div>
+                                                            )}
+                                                            {/* Drop hint + upload button */}
+                                                            <div className="flex flex-col items-center gap-1 py-1">
+                                                                <p className="text-xs text-muted-foreground">{t(language, 'dropImageHere')}</p>
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    className="text-sm!"
+                                                                    onClick={() => {
+                                                                        const input = document.createElement('input');
+                                                                        input.type = 'file';
+                                                                        input.accept = 'image/*';
+                                                                        input.onchange = (e) => {
+                                                                            const file = (e.target as HTMLInputElement).files?.[0];
+                                                                            if (!file) return;
+                                                                            const reader = new FileReader();
+                                                                            reader.onload = (ev) => {
+                                                                                const dataUrl = ev.target?.result as string;
+                                                                                updateQuestion(cat.id, q.id, { imageUrl: dataUrl });
+                                                                            };
+                                                                            reader.readAsDataURL(file);
+                                                                        };
+                                                                        input.click();
+                                                                    }}
+                                                                >
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
+                                                                    {t(language, 'uploadImage')}
+                                                                </Button>
+                                                                <span className="text-xs text-muted-foreground">{t(language, 'orPasteUrl')}:</span>
+                                                            </div>
+                                                            {/* URL input fallback */}
                                                             <Input
-                                                                value={q.imageUrl || ''}
+                                                                value={q.imageUrl?.startsWith('data:') ? '' : (q.imageUrl || '')}
                                                                 onChange={(e) => updateQuestion(cat.id, q.id, { imageUrl: e.target.value })}
                                                                 placeholder="https://example.com/image.jpg"
-                                                                className="text-lg!"
+                                                                className="text-sm!"
                                                             />
                                                         </div>
                                                     )}
