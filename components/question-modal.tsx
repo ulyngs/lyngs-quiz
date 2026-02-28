@@ -126,7 +126,7 @@ export function QuestionModal() {
     if (showImageReveal && isImageQuestion) {
         return (
             <Dialog open={!!currentQuestion} onOpenChange={(open) => !open && handleClose()}>
-                <DialogContent className="max-w-5xl! min-h-[80vh] flex flex-col bg-card border-border border-2 text-foreground">
+                <DialogContent className="w-screen! h-screen! max-w-none! max-h-none! rounded-none! flex flex-col bg-card border-border border-2 text-foreground">
                     {/* Back arrow button - top right, next to close X */}
                     <button
                         onClick={() => window.history.back()}
@@ -136,7 +136,7 @@ export function QuestionModal() {
                         <ArrowLeft className="h-4 w-4" />
                     </button>
                     <DialogHeader>
-                        <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px]">
+                        <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px] text-center">
                             {category.title} - {currencySymbol}{question.points}
                         </DialogTitle>
                     </DialogHeader>
@@ -179,7 +179,7 @@ export function QuestionModal() {
                             </>
                         ) : (
                             /* Answer section - replaces the image */
-                            <div className="text-4xl md:text-6xl font-bold font-display text-center leading-tight shadow-black drop-shadow-md">
+                            <div className="text-6xl md:text-8xl font-bold font-display text-center leading-tight shadow-black drop-shadow-md">
                                 {question.answer}
                             </div>
                         )}
@@ -239,15 +239,20 @@ export function QuestionModal() {
     // Standard question view
     return (
         <Dialog open={!!currentQuestion} onOpenChange={(open) => !open && handleClose()}>
-            <DialogContent className="max-w-5xl! min-h-[50vh] flex flex-col bg-card border-border border-2 text-foreground">
+            <DialogContent className="w-screen! h-screen! max-w-none! max-h-none! rounded-none! flex flex-col bg-card border-border border-2 text-foreground">
                 <DialogHeader>
-                    <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px]">
+                    <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px] text-center">
                         {category.title} - {currencySymbol}{question.points}
                     </DialogTitle>
                 </DialogHeader>
 
-                <div className="flex-1 flex items-center justify-center w-full py-8">
-                    <div className="text-4xl md:text-6xl font-bold font-display text-center leading-tight shadow-black drop-shadow-md">
+                <div className="flex-1 flex flex-col items-center justify-center w-full py-8 gap-6">
+                    {showAnswer && (
+                        <div className="text-3xl md:text-5xl font-display text-center leading-tight text-muted-foreground/60">
+                            {question.question}
+                        </div>
+                    )}
+                    <div className="text-6xl md:text-8xl font-bold font-display text-center leading-tight shadow-black drop-shadow-md">
                         {showAnswer ? question.answer : question.question}
                     </div>
                 </div>
@@ -296,9 +301,12 @@ export function QuestionModal() {
                                     </div>
                                 ))}
                             </div>
-                            <div className="flex justify-center">
+                            <div className="flex flex-col items-center gap-2">
                                 <Button variant="secondary" onClick={handleClose}>
                                     {t(language, 'closeQuestion')}
+                                </Button>
+                                <Button variant="ghost" onClick={() => setShowAnswer(false)}>
+                                    {t(language, 'back')}
                                 </Button>
                             </div>
                         </>
