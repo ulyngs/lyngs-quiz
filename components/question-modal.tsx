@@ -46,12 +46,6 @@ export function QuestionModal() {
         }
     }, [currentQuestion]);
 
-    // Auto-enter clue reveal for progressive clue questions
-    useEffect(() => {
-        if (currentQuestion && isProgressiveClues && !showClueReveal && !showAnswer) {
-            setShowClueReveal(true);
-        }
-    }, [currentQuestion, isProgressiveClues, showClueReveal, showAnswer]);
 
     // Push history when entering image reveal mode
     useEffect(() => {
@@ -240,6 +234,15 @@ export function QuestionModal() {
                         {!showAnswer ? (
                             <div className="w-full flex items-center px-4">
                                 <div className="flex-1" />
+                                {cluesRevealed === 1 && (
+                                    <Button
+                                        onClick={() => setShowClueReveal(false)}
+                                        variant="ghost"
+                                        className="font-bold text-lg px-6 py-4 mr-2"
+                                    >
+                                        {t(language, 'back')}
+                                    </Button>
+                                )}
                                 {cluesRevealed > 1 && (
                                     <Button
                                         onClick={() => setCluesRevealed(prev => prev - 1)}
@@ -383,34 +386,47 @@ export function QuestionModal() {
                         </div>
                     )}
                     <div className="text-6xl md:text-8xl font-bold font-display text-center leading-tight shadow-black drop-shadow-md">
-                        {showAnswer ? question.answer : question.question}
+                        {showAnswer ? question.answer : isProgressiveClues ? '' : question.question}
                     </div>
+                    {!showAnswer && isProgressiveClues && (
+                        <div className="text-4xl md:text-5xl font-display text-center leading-relaxed max-w-5xl px-8">
+                            {t(language, 'progressiveCluesIntro1')}<br />{t(language, 'progressiveCluesIntro2')}
+                            <br />
+                            <span className="text-primary font-bold">
+                                ({currencySymbol}500 → {currencySymbol}400 → {currencySymbol}300 → {currencySymbol}200 → {currencySymbol}100)
+                            </span>
+                        </div>
+                    )}
                 </div>
 
                 <DialogFooter className="w-full flex-col! gap-4 mt-auto pb-4">
                     {!showAnswer ? (
-                        <div className="w-full flex items-center px-4">
-                            <div className="flex-1" />
-                            {isImageQuestion ? (
-                                <Button
-                                    onClick={() => setShowImageReveal(true)}
-                                    className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-8 py-6"
-                                >
-                                    <Image className="w-6 h-6 mr-2" /> {t(language, 'goToImage')}
-                                </Button>
-                            ) : isProgressiveClues ? (
+                        isProgressiveClues ? (
+                            <div className="w-full flex justify-center px-4">
                                 <Button
                                     onClick={() => setShowClueReveal(true)}
                                     className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4"
                                 >
-                                    {t(language, 'revealNextClue')}
+                                    {t(language, 'showFirstClue')}
                                 </Button>
-                            ) : (
-                                <Button onClick={() => setShowAnswer(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4">
-                                    {t(language, 'showAnswer')}
-                                </Button>
-                            )}
-                        </div>
+                            </div>
+                        ) : (
+                            <div className="w-full flex items-center px-4">
+                                <div className="flex-1" />
+                                {isImageQuestion ? (
+                                    <Button
+                                        onClick={() => setShowImageReveal(true)}
+                                        className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-8 py-6"
+                                    >
+                                        <Image className="w-6 h-6 mr-2" /> {t(language, 'goToImage')}
+                                    </Button>
+                                ) : (
+                                    <Button onClick={() => setShowAnswer(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4">
+                                        {t(language, 'showAnswer')}
+                                    </Button>
+                                )}
+                            </div>
+                        )
                     ) : (
                         <>
                             {teamScoringGrid}
@@ -419,6 +435,6 @@ export function QuestionModal() {
                     )}
                 </DialogFooter>
             </DialogContent>
-        </Dialog>
+        </Dialog >
     );
 }
