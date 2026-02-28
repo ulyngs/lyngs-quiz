@@ -201,7 +201,11 @@ export default function Home() {
               ? "bg-primary text-primary-foreground hover:bg-primary/90"
               : "text-foreground hover:bg-primary hover:text-primary-foreground"
           )}
-          onClick={() => setScoreEditMode(!isScoreEditMode)}
+          onClick={() => {
+            const next = !isScoreEditMode;
+            setScoreEditMode(next);
+            if (next) setEditMode(false);
+          }}
           title="Toggle Score Editing"
         >
           <Settings2 className="w-4 h-4" />
@@ -215,7 +219,11 @@ export default function Home() {
               ? "bg-primary text-primary-foreground hover:bg-primary/90"
               : "text-foreground hover:bg-primary hover:text-primary-foreground"
           )}
-          onClick={() => setEditMode(!isEditMode)}
+          onClick={() => {
+            const next = !isEditMode;
+            setEditMode(next);
+            if (next) setScoreEditMode(false);
+          }}
           title={isEditMode ? "Close Editor" : "Open Editor"}
         >
           <Edit2 className="w-4 h-4" />
