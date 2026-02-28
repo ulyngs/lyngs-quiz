@@ -21,6 +21,8 @@ export interface Question {
   imageUrl?: string;
   gradualReveal?: boolean;
   revealDirection?: RevealDirection;
+  progressiveClues?: boolean;
+  clues?: string[];
 }
 
 export interface Category {

@@ -522,15 +522,49 @@ export function EditPanel() {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div className="space-y-1 mb-[-6px]">
-                                                        <Label className="text-lg">{t(language, 'question')}</Label>
-                                                        <Textarea
-                                                            value={q.question}
-                                                            onChange={(e) => updateQuestion(cat.id, q.id, { question: e.target.value })}
-                                                            placeholder={t(language, 'questionPlaceholder')}
-                                                            className="min-h-[30px] text-lg!"
-                                                        />
-                                                    </div>
+                                                    {/* Progressive clues checkbox for text questions */}
+                                                    {(!q.questionType || q.questionType === 'text') && (
+                                                        <div className="flex items-center gap-2 mb-[-6px]">
+                                                            <label className="flex items-center gap-2 cursor-pointer">
+                                                                <Checkbox
+                                                                    checked={q.progressiveClues ?? false}
+                                                                    onCheckedChange={(checked) => updateQuestion(cat.id, q.id, { progressiveClues: !!checked, clues: !!checked ? (q.clues && q.clues.length === 5 ? q.clues : ['', '', '', '', '']) : undefined })}
+                                                                />
+                                                                <span className="text-sm text-muted-foreground">{t(language, 'progressiveClues')}</span>
+                                                            </label>
+                                                        </div>
+                                                    )}
+                                                    {!q.progressiveClues && (
+                                                        <div className="space-y-1 mb-[-6px]">
+                                                            <Label className="text-lg">{t(language, 'question')}</Label>
+                                                            <Textarea
+                                                                value={q.question}
+                                                                onChange={(e) => updateQuestion(cat.id, q.id, { question: e.target.value })}
+                                                                placeholder={t(language, 'questionPlaceholder')}
+                                                                className="min-h-[30px] text-lg!"
+                                                            />
+                                                        </div>
+                                                    )}
+                                                    {/* Clue inputs when progressive clues is enabled */}
+                                                    {q.progressiveClues && (
+                                                        <div className="space-y-2 mb-[-6px] rounded-lg p-2 border border-border/50 bg-muted/10">
+                                                            {[0, 1, 2, 3, 4].map((i) => (
+                                                                <div key={i} className="space-y-0.5">
+                                                                    <Label className="text-sm text-muted-foreground">{t(language, 'clue')} {i + 1}</Label>
+                                                                    <Textarea
+                                                                        value={(q.clues || [])[i] || ''}
+                                                                        onChange={(e) => {
+                                                                            const newClues = [...(q.clues || ['', '', '', '', ''])];
+                                                                            newClues[i] = e.target.value;
+                                                                            updateQuestion(cat.id, q.id, { clues: newClues });
+                                                                        }}
+                                                                        placeholder={`${t(language, 'clue')} ${i + 1}...`}
+                                                                        className="min-h-[30px] text-base!"
+                                                                    />
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                     {q.questionType === 'image' && (
                                                         <div
                                                             className={cn(

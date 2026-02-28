@@ -15,12 +15,15 @@ export function QuestionModal() {
     const [scoreChanges, setScoreChanges] = useState<Record<string, number>>({});
     const [showImageReveal, setShowImageReveal] = useState(false);
     const [revealPercent, setRevealPercent] = useState(0);
+    const [showClueReveal, setShowClueReveal] = useState(false);
+    const [cluesRevealed, setCluesRevealed] = useState(1);
 
     // Derive question data
     const category = categories.find(c => c.id === currentQuestion?.categoryId);
     const question = category?.questions.find(q => q.id === currentQuestion?.questionId);
 
     const isImageQuestion = question?.questionType === 'image' && question?.imageUrl;
+    const isProgressiveClues = question?.progressiveClues && question?.clues && question.clues.length > 0;
     const resolvedImageUrl = useResolvedImageUrl(question?.imageUrl);
 
     // Track history states we've pushed
@@ -32,6 +35,8 @@ export function QuestionModal() {
             setScoreChanges({});
             setShowImageReveal(false);
             setRevealPercent(0);
+            setShowClueReveal(false);
+            setCluesRevealed(1);
 
             // Push history state when question opens
             window.history.pushState({ modal: 'question' }, '', window.location.href);
@@ -41,6 +46,13 @@ export function QuestionModal() {
         }
     }, [currentQuestion]);
 
+    // Auto-enter clue reveal for progressive clue questions
+    useEffect(() => {
+        if (currentQuestion && isProgressiveClues && !showClueReveal && !showAnswer) {
+            setShowClueReveal(true);
+        }
+    }, [currentQuestion, isProgressiveClues, showClueReveal, showAnswer]);
+
     // Push history when entering image reveal mode
     useEffect(() => {
         if (showImageReveal && historyStackRef.current.length === 1) {
@@ -49,13 +61,21 @@ export function QuestionModal() {
         }
     }, [showImageReveal]);
 
-    // Push history when showing answer (in image mode)
+    // Push history when entering clue reveal mode
     useEffect(() => {
-        if (showAnswer && showImageReveal && historyStackRef.current.length === 2) {
+        if (showClueReveal && historyStackRef.current.length === 1) {
+            window.history.pushState({ modal: 'clueReveal' }, '', window.location.href);
+            historyStackRef.current.push('clueReveal');
+        }
+    }, [showClueReveal]);
+
+    // Push history when showing answer (in image or clue mode)
+    useEffect(() => {
+        if (showAnswer && (showImageReveal || showClueReveal) && historyStackRef.current.length === 2) {
             window.history.pushState({ modal: 'answer' }, '', window.location.href);
             historyStackRef.current.push('answer');
         }
-    }, [showAnswer, showImageReveal]);
+    }, [showAnswer, showImageReveal, showClueReveal]);
 
     // Handle browser back button
     useEffect(() => {
@@ -67,12 +87,16 @@ export function QuestionModal() {
             const currentState = stack[stack.length - 1];
 
             if (currentState === 'answer') {
-                // Go back from answer to image reveal
+                // Go back from answer to image/clue reveal
                 setShowAnswer(false);
                 historyStackRef.current.pop();
             } else if (currentState === 'imageReveal') {
                 // Go back from image reveal to question
                 setShowImageReveal(false);
+                historyStackRef.current.pop();
+            } else if (currentState === 'clueReveal') {
+                // Go back from clue reveal to question
+                setShowClueReveal(false);
                 historyStackRef.current.pop();
             } else if (currentState === 'question') {
                 // Close the question modal
@@ -97,9 +121,13 @@ export function QuestionModal() {
 
     if (!currentQuestion || !question || !category) return null;
 
+    // Calculate points for progressive clues: 500 for 1 clue, 400 for 2, etc.
+    const cluePoints = isProgressiveClues ? (6 - cluesRevealed) * 100 : question.points;
+
     const handleScore = (teamId: string, correct: boolean) => {
+        const points = isProgressiveClues ? cluePoints : question.points;
         const multiplier = correct ? 1 : -1;
-        const change = question.points * multiplier;
+        const change = points * multiplier;
         updateTeamScore(teamId, change);
 
         // Show the change indicator
@@ -123,6 +151,133 @@ export function QuestionModal() {
             historyStackRef.current = [];
         }
     };
+
+    // Team scoring grid (reused across views)
+    const teamScoringGrid = (
+        <div className="grid grid-cols-3 gap-4 w-full">
+            {teams.map(team => (
+                <div key={team.id} className="flex flex-col gap-2 p-3 bg-black/20 rounded-lg">
+                    <div className="text-center text-2xl font-bold font-display">{team.name}</div>
+                    <div className="text-center text-3xl text-primary font-bold relative">
+                        {currencySymbol}{team.score}
+                        {scoreChanges[team.id] && (
+                            <span className={cn(
+                                "absolute left-full ml-2 text-4xl font-bold animate-in fade-in slide-in-from-right-2 duration-500",
+                                scoreChanges[team.id] > 0 ? "text-green-500" : "text-destructive"
+                            )}>
+                                {scoreChanges[team.id] > 0 ? '+' : ''}{currencySymbol}{Math.abs(scoreChanges[team.id])}
+                            </span>
+                        )}
+                    </div>
+                    <div className="flex flex-col gap-2 justify-center">
+                        <Button className="bg-green-600 hover:bg-green-700" size="sm" onClick={() => handleScore(team.id, true)}>
+                            {t(language, 'correct')}
+                        </Button>
+                        <Button variant="destructive" size="sm" onClick={() => handleScore(team.id, false)}>
+                            {t(language, 'incorrect')}
+                        </Button>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+
+    // Close + Back footer buttons (reused across views)
+    const footerButtons = (backAction: () => void) => (
+        <div className="w-full flex items-center justify-end gap-2 px-4">
+            <Button variant="ghost" onClick={backAction}>
+                {t(language, 'back')}
+            </Button>
+            <Button variant="secondary" onClick={handleClose}>
+                {t(language, 'closeQuestion')}
+            </Button>
+        </div>
+    );
+
+    // Progressive clue reveal view
+    if (showClueReveal && isProgressiveClues) {
+        const clues = question.clues!;
+        const totalClues = clues.filter(c => c.trim()).length || 5;
+
+        return (
+            <Dialog open={!!currentQuestion} onOpenChange={(open) => !open && handleClose()}>
+                <DialogContent className="w-screen! h-screen! max-w-none! max-h-none! rounded-none! flex flex-col bg-card border-border border-2 text-foreground">
+                    <DialogHeader>
+                        <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px] text-center">
+                            {category.title} - {currencySymbol}{question.points}
+                        </DialogTitle>
+                    </DialogHeader>
+
+                    <div className="flex-1 flex flex-col items-center justify-center w-full py-4 gap-6">
+                        {!showAnswer ? (
+                            <>
+                                {/* Revealed clues */}
+                                <div className="w-full space-y-4 px-16">
+                                    {clues.slice(0, cluesRevealed).map((clue, i) => {
+                                        const isLatest = i === cluesRevealed - 1;
+                                        return (
+                                            <div
+                                                key={i}
+                                                className={cn("flex gap-3 items-baseline leading-[1.25]", isLatest && "animate-in fade-in slide-in-from-bottom-2 duration-300")}
+                                            >
+                                                <span className={cn("font-bold text-2xl shrink-0", isLatest ? "text-primary" : "text-primary/40")}>{i + 1}.</span>
+                                                <span className={cn("font-display", isLatest ? "text-[2.5rem] md:text-[4rem]" : "text-[2rem] md:text-[3rem] text-muted-foreground/60")}>{clue}</span>
+                                            </div>
+                                        );
+                                    })}
+                                    <div className="text-2xl font-bold text-primary font-display mt-2">({currencySymbol}{cluePoints})</div>
+                                </div>
+                            </>
+                        ) : (
+                            /* Answer section */
+                            <div className="text-6xl md:text-8xl font-bold font-display text-center leading-tight shadow-black drop-shadow-md">
+                                {question.answer}
+                            </div>
+                        )}
+                    </div>
+
+                    <DialogFooter className="w-full flex-col! gap-4 mt-auto pb-4">
+                        {!showAnswer ? (
+                            <div className="w-full flex items-center px-4">
+                                <div className="flex-1" />
+                                {cluesRevealed > 1 && (
+                                    <Button
+                                        onClick={() => setCluesRevealed(prev => prev - 1)}
+                                        variant="ghost"
+                                        className="font-bold text-lg px-6 py-4 mr-2"
+                                    >
+                                        {t(language, 'hideClue')}
+                                    </Button>
+                                )}
+                                {cluesRevealed < totalClues && (
+                                    <Button
+                                        onClick={() => setCluesRevealed(prev => prev + 1)}
+                                        variant="outline"
+                                        className="font-bold text-lg px-6 py-4"
+                                    >
+                                        {t(language, 'revealNextClue')}
+                                    </Button>
+                                )}
+                                <div className="flex-1 flex justify-end">
+                                    <Button
+                                        onClick={() => setShowAnswer(true)}
+                                        className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4 shrink-0"
+                                    >
+                                        {t(language, 'revealAnswer')}
+                                    </Button>
+                                </div>
+                            </div>
+                        ) : (
+                            <>
+                                {teamScoringGrid}
+                                {footerButtons(() => setShowAnswer(false))}
+                            </>
+                        )}
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        );
+    }
 
     // Image reveal view
     if (showImageReveal && isImageQuestion) {
@@ -201,40 +356,8 @@ export function QuestionModal() {
                     <DialogFooter className="w-full flex-col! gap-4 mt-auto pb-4">
                         {showAnswer && (
                             <>
-                                <div className="grid grid-cols-3 gap-4 w-full">
-                                    {teams.map(team => (
-                                        <div key={team.id} className="flex flex-col gap-2 p-3 bg-black/20 rounded-lg">
-                                            <div className="text-center text-2xl font-bold font-display">{team.name}</div>
-                                            <div className="text-center text-3xl text-primary font-bold relative">
-                                                {currencySymbol}{team.score}
-                                                {scoreChanges[team.id] && (
-                                                    <span className={cn(
-                                                        "absolute left-full ml-2 text-4xl font-bold animate-in fade-in slide-in-from-right-2 duration-500",
-                                                        scoreChanges[team.id] > 0 ? "text-green-500" : "text-destructive"
-                                                    )}>
-                                                        {scoreChanges[team.id] > 0 ? '+' : ''}{currencySymbol}{Math.abs(scoreChanges[team.id])}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <div className="flex flex-col gap-2 justify-center">
-                                                <Button className="bg-green-600 hover:bg-green-700" size="sm" onClick={() => handleScore(team.id, true)}>
-                                                    {t(language, 'correct')}
-                                                </Button>
-                                                <Button variant="destructive" size="sm" onClick={() => handleScore(team.id, false)}>
-                                                    {t(language, 'incorrect')}
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="w-full flex items-center justify-end gap-2 px-4">
-                                    <Button variant="ghost" onClick={() => setShowAnswer(false)}>
-                                        {t(language, 'back')}
-                                    </Button>
-                                    <Button variant="secondary" onClick={handleClose}>
-                                        {t(language, 'closeQuestion')}
-                                    </Button>
-                                </div>
+                                {teamScoringGrid}
+                                {footerButtons(() => setShowAnswer(false))}
                             </>
                         )}
                     </DialogFooter>
@@ -275,6 +398,13 @@ export function QuestionModal() {
                                 >
                                     <Image className="w-6 h-6 mr-2" /> {t(language, 'goToImage')}
                                 </Button>
+                            ) : isProgressiveClues ? (
+                                <Button
+                                    onClick={() => setShowClueReveal(true)}
+                                    className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4"
+                                >
+                                    {t(language, 'revealNextClue')}
+                                </Button>
                             ) : (
                                 <Button onClick={() => setShowAnswer(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4">
                                     {t(language, 'showAnswer')}
@@ -283,40 +413,8 @@ export function QuestionModal() {
                         </div>
                     ) : (
                         <>
-                            <div className="grid grid-cols-3 gap-4 w-full">
-                                {teams.map(team => (
-                                    <div key={team.id} className="flex flex-col gap-2 p-3 bg-black/20 rounded-lg">
-                                        <div className="text-center text-2xl font-bold font-display">{team.name}</div>
-                                        <div className="text-center text-3xl text-primary font-bold relative">
-                                            {currencySymbol}{team.score}
-                                            {scoreChanges[team.id] && (
-                                                <span className={cn(
-                                                    "absolute left-full ml-2 text-4xl font-bold animate-in fade-in slide-in-from-right-2 duration-500",
-                                                    scoreChanges[team.id] > 0 ? "text-green-500" : "text-destructive"
-                                                )}>
-                                                    {scoreChanges[team.id] > 0 ? '+' : ''}{currencySymbol}{Math.abs(scoreChanges[team.id])}
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="flex flex-col gap-2 justify-center">
-                                            <Button className="bg-green-600 hover:bg-green-700" size="sm" onClick={() => handleScore(team.id, true)}>
-                                                {t(language, 'correct')}
-                                            </Button>
-                                            <Button variant="destructive" size="sm" onClick={() => handleScore(team.id, false)}>
-                                                {t(language, 'incorrect')}
-                                            </Button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="w-full flex items-center justify-end gap-2 px-4">
-                                <Button variant="ghost" onClick={() => setShowAnswer(false)}>
-                                    {t(language, 'back')}
-                                </Button>
-                                <Button variant="secondary" onClick={handleClose}>
-                                    {t(language, 'closeQuestion')}
-                                </Button>
-                            </div>
+                            {teamScoringGrid}
+                            {footerButtons(() => setShowAnswer(false))}
                         </>
                     )}
                 </DialogFooter>
