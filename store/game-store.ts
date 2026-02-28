@@ -7,7 +7,7 @@ import { saveImage, generateImageKey } from '@/lib/image-store';
 
 export type GamePhase = 'intro' | 'play' | 'final-wager' | 'final-question' | 'final-scoring';
 
-export type QuestionType = 'text' | 'image';
+export type QuestionType = 'text' | 'image' | 'phrase';
 export type RevealDirection = 'bottom-to-top' | 'top-to-bottom' | 'left-to-right' | 'right-to-left';
 
 export interface Question {
@@ -23,6 +23,8 @@ export interface Question {
   revealDirection?: RevealDirection;
   progressiveClues?: boolean;
   clues?: string[];
+  phraseWordCount?: number;
+  phraseWords?: string[];
 }
 
 export interface Category {

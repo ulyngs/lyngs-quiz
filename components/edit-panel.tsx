@@ -519,6 +519,17 @@ export function EditPanel() {
                                                                 >
                                                                     {t(language, 'imageQuestion')}
                                                                 </button>
+                                                                <button
+                                                                    onClick={() => updateQuestion(cat.id, q.id, { questionType: 'phrase', phraseWordCount: q.phraseWordCount || 4, phraseWords: q.phraseWords || Array(q.phraseWordCount || 4).fill('') })}
+                                                                    className={cn(
+                                                                        "px-2 py-1 text-xs rounded transition-colors",
+                                                                        q.questionType === 'phrase'
+                                                                            ? "bg-primary text-primary-foreground"
+                                                                            : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                                                    )}
+                                                                >
+                                                                    {t(language, 'phraseQuestion')}
+                                                                </button>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -534,7 +545,7 @@ export function EditPanel() {
                                                             </label>
                                                         </div>
                                                     )}
-                                                    {!q.progressiveClues && (
+                                                    {q.questionType !== 'phrase' && !q.progressiveClues && (
                                                         <div className="space-y-1 mb-[-6px]">
                                                             <Label className="text-lg">{t(language, 'question')}</Label>
                                                             <Textarea
@@ -680,6 +691,43 @@ export function EditPanel() {
                                                                     </select>
                                                                 )}
                                                             </div>
+                                                        </div>
+                                                    )}
+                                                    {/* Phrase question inputs */}
+                                                    {q.questionType === 'phrase' && (
+                                                        <div className="space-y-2 mb-[-6px] rounded-lg p-2 border border-border/50 bg-muted/10">
+                                                            <div className="flex items-center gap-2">
+                                                                <Label className="text-sm text-muted-foreground">{t(language, 'phraseWordCount')}:</Label>
+                                                                <select
+                                                                    value={q.phraseWordCount || 4}
+                                                                    onChange={(e) => {
+                                                                        const count = Number(e.target.value);
+                                                                        const currentWords = q.phraseWords || [];
+                                                                        const newWords = Array.from({ length: count }, (_, i) => currentWords[i] || '');
+                                                                        updateQuestion(cat.id, q.id, { phraseWordCount: count, phraseWords: newWords });
+                                                                    }}
+                                                                    className="text-xs bg-background border border-border rounded px-1.5 py-1 text-foreground"
+                                                                >
+                                                                    {[2, 3, 4, 5, 6, 7, 8].map(n => (
+                                                                        <option key={n} value={n}>{n}</option>
+                                                                    ))}
+                                                                </select>
+                                                            </div>
+                                                            {Array.from({ length: q.phraseWordCount || 4 }).map((_, i) => (
+                                                                <div key={i} className="space-y-0.5">
+                                                                    <Label className="text-sm text-muted-foreground">{t(language, 'phraseWord')} {i + 1}</Label>
+                                                                    <Input
+                                                                        value={(q.phraseWords || [])[i] || ''}
+                                                                        onChange={(e) => {
+                                                                            const newWords = [...(q.phraseWords || Array(q.phraseWordCount || 4).fill(''))];
+                                                                            newWords[i] = e.target.value;
+                                                                            updateQuestion(cat.id, q.id, { phraseWords: newWords });
+                                                                        }}
+                                                                        placeholder={`${t(language, 'phraseWord')} ${i + 1}...`}
+                                                                        className="text-base!"
+                                                                    />
+                                                                </div>
+                                                            ))}
                                                         </div>
                                                     )}
                                                     <div className="space-y-1">

@@ -17,6 +17,8 @@ export function QuestionModal() {
     const [revealPercent, setRevealPercent] = useState(0);
     const [showClueReveal, setShowClueReveal] = useState(false);
     const [cluesRevealed, setCluesRevealed] = useState(1);
+    const [showPhraseGame, setShowPhraseGame] = useState(false);
+    const [revealedWords, setRevealedWords] = useState<Set<number>>(new Set());
 
     // Derive question data
     const category = categories.find(c => c.id === currentQuestion?.categoryId);
@@ -24,6 +26,7 @@ export function QuestionModal() {
 
     const isImageQuestion = question?.questionType === 'image' && question?.imageUrl;
     const isProgressiveClues = question?.progressiveClues && question?.clues && question.clues.length > 0;
+    const isPhraseQuestion = question?.questionType === 'phrase' && question?.phraseWords && question.phraseWords.length > 0;
     const resolvedImageUrl = useResolvedImageUrl(question?.imageUrl);
 
     // Track history states we've pushed
@@ -37,6 +40,8 @@ export function QuestionModal() {
             setRevealPercent(0);
             setShowClueReveal(false);
             setCluesRevealed(1);
+            setShowPhraseGame(false);
+            setRevealedWords(new Set());
 
             // Push history state when question opens
             window.history.pushState({ modal: 'question' }, '', window.location.href);
@@ -63,13 +68,21 @@ export function QuestionModal() {
         }
     }, [showClueReveal]);
 
-    // Push history when showing answer (in image or clue mode)
+    // Push history when entering phrase game mode
     useEffect(() => {
-        if (showAnswer && (showImageReveal || showClueReveal) && historyStackRef.current.length === 2) {
+        if (showPhraseGame && historyStackRef.current.length === 1) {
+            window.history.pushState({ modal: 'phraseGame' }, '', window.location.href);
+            historyStackRef.current.push('phraseGame');
+        }
+    }, [showPhraseGame]);
+
+    // Push history when showing answer (in image, clue, or phrase mode)
+    useEffect(() => {
+        if (showAnswer && (showImageReveal || showClueReveal || showPhraseGame) && historyStackRef.current.length === 2) {
             window.history.pushState({ modal: 'answer' }, '', window.location.href);
             historyStackRef.current.push('answer');
         }
-    }, [showAnswer, showImageReveal, showClueReveal]);
+    }, [showAnswer, showImageReveal, showClueReveal, showPhraseGame]);
 
     // Handle browser back button
     useEffect(() => {
@@ -91,6 +104,10 @@ export function QuestionModal() {
             } else if (currentState === 'clueReveal') {
                 // Go back from clue reveal to question
                 setShowClueReveal(false);
+                historyStackRef.current.pop();
+            } else if (currentState === 'phraseGame') {
+                // Go back from phrase game to question
+                setShowPhraseGame(false);
                 historyStackRef.current.pop();
             } else if (currentState === 'question') {
                 // Close the question modal
@@ -126,13 +143,6 @@ export function QuestionModal() {
 
         // Show the change indicator
         setScoreChanges(prev => ({ ...prev, [teamId]: change }));
-
-        // Close after a short delay if correct, to let the animation play
-        if (correct) {
-            setTimeout(() => {
-                handleClose();
-            }, 1100);
-        }
     };
 
     const handleClose = () => {
@@ -282,6 +292,101 @@ export function QuestionModal() {
         );
     }
 
+    // Phrase game view
+    if (showPhraseGame && isPhraseQuestion) {
+        const words = question.phraseWords!;
+        const toggleWord = (index: number) => {
+            setRevealedWords(prev => {
+                const next = new Set(prev);
+                if (next.has(index)) {
+                    next.delete(index);
+                } else {
+                    next.add(index);
+                }
+                return next;
+            });
+        };
+
+        return (
+            <Dialog open={!!currentQuestion} onOpenChange={(open) => !open && handleClose()}>
+                <DialogContent className="w-screen! h-screen! max-w-none! max-h-none! rounded-none! flex flex-col bg-card border-border border-2 text-foreground">
+                    <DialogHeader>
+                        <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px] text-center">
+                            {category.title} - {currencySymbol}{question.points}
+                        </DialogTitle>
+                    </DialogHeader>
+
+                    <div className="flex-1 flex flex-col items-center justify-center w-full py-4 gap-6">
+                        {!showAnswer ? (
+                            <>
+                                {/* Word boxes */}
+                                <div className="flex gap-4 w-full px-8">
+                                    {words.map((word, i) => (
+                                        <button
+                                            key={i}
+                                            onClick={() => toggleWord(i)}
+                                            className={cn(
+                                                "relative flex-1 aspect-square rounded-xl font-display text-center transition-all duration-300 cursor-pointer select-none flex items-center justify-center",
+                                                "border-2 hover:scale-105 active:scale-95",
+                                                revealedWords.has(i)
+                                                    ? "bg-primary/20 border-primary text-foreground"
+                                                    : "bg-muted/30 border-border text-primary hover:border-primary/50"
+                                            )}
+                                        >
+                                            {revealedWords.has(i) ? (
+                                                <span className="text-4xl md:text-5xl font-bold px-2 break-words animate-in fade-in duration-300">
+                                                    {word}
+                                                </span>
+                                            ) : (
+                                                <span className="text-5xl md:text-6xl font-bold">
+                                                    {i + 1}
+                                                </span>
+                                            )}
+                                        </button>
+                                    ))}
+                                </div>
+                            </>
+                        ) : (
+                            /* Answer section */
+                            <div className="text-6xl md:text-8xl font-bold font-display text-center leading-tight shadow-black drop-shadow-md">
+                                {question.answer}
+                            </div>
+                        )}
+                    </div>
+
+                    <DialogFooter className="w-full flex-col! gap-4 mt-auto pb-4">
+                        {!showAnswer ? (
+                            <div className="w-full flex items-center px-4">
+                                <div className="flex-1">
+                                    <Button
+                                        onClick={() => setShowPhraseGame(false)}
+                                        variant="ghost"
+                                        className="font-bold text-lg px-6 py-4"
+                                    >
+                                        {t(language, 'back')}
+                                    </Button>
+                                </div>
+                                <div className="flex-1 flex justify-end">
+                                    <Button
+                                        onClick={() => setShowAnswer(true)}
+                                        className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4 shrink-0"
+                                    >
+                                        {t(language, 'revealAnswer')}
+                                    </Button>
+                                </div>
+                            </div>
+                        ) : (
+                            <>
+                                {teamScoringGrid}
+                                {footerButtons(() => setShowAnswer(false))}
+                            </>
+                        )}
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        );
+    }
+
     // Image reveal view
     if (showImageReveal && isImageQuestion) {
         return (
@@ -386,7 +491,7 @@ export function QuestionModal() {
                         </div>
                     )}
                     <div className="text-6xl md:text-8xl font-bold font-display text-center leading-tight shadow-black drop-shadow-md">
-                        {showAnswer ? question.answer : isProgressiveClues ? '' : question.question}
+                        {showAnswer ? question.answer : (isProgressiveClues || isPhraseQuestion) ? '' : question.question}
                     </div>
                     {!showAnswer && isProgressiveClues && (
                         <div className="text-4xl md:text-5xl font-display text-center leading-relaxed max-w-5xl px-8">
@@ -394,6 +499,15 @@ export function QuestionModal() {
                             <br />
                             <span className="text-primary font-bold">
                                 ({currencySymbol}500 → {currencySymbol}400 → {currencySymbol}300 → {currencySymbol}200 → {currencySymbol}100)
+                            </span>
+                        </div>
+                    )}
+                    {!showAnswer && isPhraseQuestion && (
+                        <div className="text-4xl md:text-5xl font-display text-center leading-relaxed max-w-5xl px-8">
+                            {t(language, 'phraseIntro1')}<br />{t(language, 'phraseIntro2')}
+                            <br />
+                            <span className="text-primary font-bold">
+                                ({currencySymbol}500)
                             </span>
                         </div>
                     )}
@@ -408,6 +522,15 @@ export function QuestionModal() {
                                     className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4"
                                 >
                                     {t(language, 'showFirstClue')}
+                                </Button>
+                            </div>
+                        ) : isPhraseQuestion ? (
+                            <div className="w-full flex justify-center px-4">
+                                <Button
+                                    onClick={() => setShowPhraseGame(true)}
+                                    className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4"
+                                >
+                                    {t(language, 'startPhrase')}
                                 </Button>
                             </div>
                         ) : (
