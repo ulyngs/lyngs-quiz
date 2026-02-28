@@ -11,6 +11,31 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Language, t } from "@/lib/translations";
+import { saveImage, deleteImage, generateImageKey, isIdbUrl } from "@/lib/image-store";
+import { useResolvedImageUrl } from "@/hooks/use-resolved-image-url";
+import { fileToDataUrl } from "@/lib/image-convert";
+
+/** Small subcomponent so we can use the useResolvedImageUrl hook inside a .map() */
+function ImagePreview({ imageUrl, onRemove }: { imageUrl: string; onRemove: () => void }) {
+    const resolvedUrl = useResolvedImageUrl(imageUrl);
+    if (!resolvedUrl) return null;
+    return (
+        <div className="relative inline-block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src={resolvedUrl}
+                alt="Preview"
+                className="max-h-32 max-w-full rounded border border-border object-contain"
+            />
+            <button
+                onClick={onRemove}
+                className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
+            >
+                ×
+            </button>
+        </div>
+    );
+}
 
 export function EditPanel() {
     const {
@@ -532,38 +557,34 @@ export function EditPanel() {
                                                                     setDragOverQuestionId(null);
                                                                 }
                                                             }}
-                                                            onDrop={(e) => {
+                                                            onDrop={async (e) => {
                                                                 e.preventDefault();
                                                                 e.stopPropagation();
                                                                 setDragOverQuestionId(null);
                                                                 const file = e.dataTransfer.files?.[0];
-                                                                if (file && file.type.startsWith('image/')) {
-                                                                    const reader = new FileReader();
-                                                                    reader.onload = (ev) => {
-                                                                        const dataUrl = ev.target?.result as string;
-                                                                        updateQuestion(cat.id, q.id, { imageUrl: dataUrl });
-                                                                    };
-                                                                    reader.readAsDataURL(file);
+                                                                if (file && (file.type.startsWith('image/') || file.name.match(/\.(heic|heif)$/i))) {
+                                                                    try {
+                                                                        const dataUrl = await fileToDataUrl(file);
+                                                                        const key = generateImageKey();
+                                                                        await saveImage(key, dataUrl);
+                                                                        updateQuestion(cat.id, q.id, { imageUrl: key });
+                                                                    } catch (err) {
+                                                                        console.error('[ImageUpload] Failed to process image:', err);
+                                                                    }
                                                                 }
                                                             }}
                                                         >
                                                             {/* Image preview */}
                                                             {q.imageUrl && (
-                                                                <div className="relative inline-block">
-                                                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                                    <img
-                                                                        src={q.imageUrl}
-                                                                        alt="Preview"
-                                                                        className="max-h-32 max-w-full rounded border border-border object-contain"
-                                                                    />
-                                                                    <button
-                                                                        onClick={() => updateQuestion(cat.id, q.id, { imageUrl: '' })}
-                                                                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
-                                                                        title={t(language, 'removeImage')}
-                                                                    >
-                                                                        ×
-                                                                    </button>
-                                                                </div>
+                                                                <ImagePreview
+                                                                    imageUrl={q.imageUrl}
+                                                                    onRemove={() => {
+                                                                        if (isIdbUrl(q.imageUrl)) {
+                                                                            deleteImage(q.imageUrl!);
+                                                                        }
+                                                                        updateQuestion(cat.id, q.id, { imageUrl: '' });
+                                                                    }}
+                                                                />
                                                             )}
                                                             {/* Drop hint + upload button */}
                                                             <div className="flex flex-col items-center gap-1 py-1">
@@ -575,16 +596,18 @@ export function EditPanel() {
                                                                     onClick={() => {
                                                                         const input = document.createElement('input');
                                                                         input.type = 'file';
-                                                                        input.accept = 'image/*';
-                                                                        input.onchange = (e) => {
+                                                                        input.accept = 'image/*,.heic,.heif';
+                                                                        input.onchange = async (e) => {
                                                                             const file = (e.target as HTMLInputElement).files?.[0];
                                                                             if (!file) return;
-                                                                            const reader = new FileReader();
-                                                                            reader.onload = (ev) => {
-                                                                                const dataUrl = ev.target?.result as string;
-                                                                                updateQuestion(cat.id, q.id, { imageUrl: dataUrl });
-                                                                            };
-                                                                            reader.readAsDataURL(file);
+                                                                            try {
+                                                                                const dataUrl = await fileToDataUrl(file);
+                                                                                const key = generateImageKey();
+                                                                                await saveImage(key, dataUrl);
+                                                                                updateQuestion(cat.id, q.id, { imageUrl: key });
+                                                                            } catch (err) {
+                                                                                console.error('[ImageUpload] Failed to process image:', err);
+                                                                            }
                                                                         };
                                                                         input.click();
                                                                     }}
@@ -596,7 +619,7 @@ export function EditPanel() {
                                                             </div>
                                                             {/* URL input fallback */}
                                                             <Input
-                                                                value={q.imageUrl?.startsWith('data:') ? '' : (q.imageUrl || '')}
+                                                                value={(q.imageUrl?.startsWith('data:') || isIdbUrl(q.imageUrl)) ? '' : (q.imageUrl || '')}
                                                                 onChange={(e) => updateQuestion(cat.id, q.id, { imageUrl: e.target.value })}
                                                                 placeholder="https://example.com/image.jpg"
                                                                 className="text-sm!"

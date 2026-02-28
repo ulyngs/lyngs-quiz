@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { Language } from '@/lib/translations';
 import sampleGame from '@/data/sample-oxfordy-game.json';
 import newYeardyGame from '@/data/new-yeardy-2025.json';
+import { saveImage, generateImageKey } from '@/lib/image-store';
 
 export type GamePhase = 'intro' | 'play' | 'final-wager' | 'final-question' | 'final-scoring';
 
@@ -318,6 +319,24 @@ export const useGameStore = create<GameState>()(
     }),
     {
       name: 'oxfordy-storage',
+      storage: {
+        getItem: (name) => {
+          const str = localStorage.getItem(name);
+          return str ? JSON.parse(str) : null;
+        },
+        setItem: (name, value) => {
+          try {
+            localStorage.setItem(name, JSON.stringify(value));
+          } catch (e) {
+            if (e instanceof DOMException && e.name === 'QuotaExceededError') {
+              console.warn('localStorage quota exceeded — some data may not be saved. Consider removing old saved games or using external URLs for images.');
+            } else {
+              throw e;
+            }
+          }
+        },
+        removeItem: (name) => localStorage.removeItem(name),
+      },
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<GameState> | undefined;
 
@@ -367,6 +386,52 @@ export const useGameStore = create<GameState>()(
             currentQuestion: null,
           };
         }
+      },
+      onRehydrateStorage: () => {
+        // After hydration, migrate any data: URLs to IndexedDB
+        return (state) => {
+          if (!state) return;
+          let needsUpdate = false;
+
+          const migrateCategories = async (categories: Category[]) => {
+            const updated = [...categories];
+            for (let ci = 0; ci < updated.length; ci++) {
+              const cat = { ...updated[ci], questions: [...updated[ci].questions] };
+              for (let qi = 0; qi < cat.questions.length; qi++) {
+                const q = cat.questions[qi];
+                if (q.imageUrl && q.imageUrl.startsWith('data:')) {
+                  const key = generateImageKey();
+                  await saveImage(key, q.imageUrl);
+                  cat.questions[qi] = { ...q, imageUrl: key };
+                  needsUpdate = true;
+                }
+              }
+              updated[ci] = cat;
+            }
+            return updated;
+          };
+
+          (async () => {
+            // Migrate current categories
+            const migratedCategories = await migrateCategories(state.categories);
+
+            // Migrate saved games
+            const migratedGames = [...state.savedGames];
+            for (let i = 0; i < migratedGames.length; i++) {
+              migratedGames[i] = {
+                ...migratedGames[i],
+                categories: await migrateCategories(migratedGames[i].categories),
+              };
+            }
+
+            if (needsUpdate) {
+              useGameStore.setState({
+                categories: migratedCategories,
+                savedGames: migratedGames,
+              });
+            }
+          })();
+        };
       },
     }
   )

@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/translations";
 import { Image } from "lucide-react";
+import { useResolvedImageUrl } from "@/hooks/use-resolved-image-url";
 
 export function QuestionModal() {
     const { currentQuestion, categories, setCurrentQuestion, setQuestionAnswered, updateTeamScore, teams, currencySymbol, language } = useGameStore();
@@ -20,6 +21,7 @@ export function QuestionModal() {
     const question = category?.questions.find(q => q.id === currentQuestion?.questionId);
 
     const isImageQuestion = question?.questionType === 'image' && question?.imageUrl;
+    const resolvedImageUrl = useResolvedImageUrl(question?.imageUrl);
 
     // Track history states we've pushed
     const historyStackRef = useRef<string[]>([]);
@@ -138,21 +140,27 @@ export function QuestionModal() {
                             <>
                                 {/* Image container with optional reveal effect */}
                                 <div className="relative w-full flex-1 flex items-center justify-center">
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img
-                                        src={question.imageUrl}
-                                        alt="Question"
-                                        className="max-w-full max-h-[85vh] w-auto h-auto object-contain"
-                                        style={question.gradualReveal ? (() => {
-                                            const p = 100 - revealPercent;
-                                            const dir = question.revealDirection ?? 'left-to-right';
-                                            const clip = dir === 'bottom-to-top' ? `inset(${p}% 0 0 0)`
-                                                : dir === 'top-to-bottom' ? `inset(0 0 ${p}% 0)`
-                                                    : dir === 'left-to-right' ? `inset(0 ${p}% 0 0)`
-                                                        : `inset(0 0 0 ${p}%)`;
-                                            return { clipPath: clip };
-                                        })() : undefined}
-                                    />
+                                    {resolvedImageUrl ? (
+                                        <>
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={resolvedImageUrl}
+                                                alt="Question"
+                                                className="max-w-full max-h-[85vh] w-auto h-auto object-contain"
+                                                style={question.gradualReveal ? (() => {
+                                                    const p = 100 - revealPercent;
+                                                    const dir = question.revealDirection ?? 'left-to-right';
+                                                    const clip = dir === 'bottom-to-top' ? `inset(${p}% 0 0 0)`
+                                                        : dir === 'top-to-bottom' ? `inset(0 0 ${p}% 0)`
+                                                            : dir === 'left-to-right' ? `inset(0 ${p}% 0 0)`
+                                                                : `inset(0 0 0 ${p}%)`;
+                                                    return { clipPath: clip };
+                                                })() : undefined}
+                                            />
+                                        </>
+                                    ) : (
+                                        <div className="text-muted-foreground text-lg animate-pulse">Loading image...</div>
+                                    )}
 
                                 </div>
 
