@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/translations";
-import { Image, ArrowLeft } from "lucide-react";
+import { Image } from "lucide-react";
 
 export function QuestionModal() {
     const { currentQuestion, categories, setCurrentQuestion, setQuestionAnswered, updateTeamScore, teams, currencySymbol, language } = useGameStore();
@@ -127,14 +127,6 @@ export function QuestionModal() {
         return (
             <Dialog open={!!currentQuestion} onOpenChange={(open) => !open && handleClose()}>
                 <DialogContent className="w-screen! h-screen! max-w-none! max-h-none! rounded-none! flex flex-col bg-card border-border border-2 text-foreground">
-                    {/* Back arrow button - top right, next to close X */}
-                    <button
-                        onClick={() => window.history.back()}
-                        className="absolute top-4 right-12 rounded-sm opacity-70 transition-opacity hover:opacity-100 text-foreground"
-                        title={t(language, 'back')}
-                    >
-                        <ArrowLeft className="h-4 w-4" />
-                    </button>
                     <DialogHeader>
                         <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px] text-center">
                             {category.title} - {currencySymbol}{question.points}
@@ -151,35 +143,44 @@ export function QuestionModal() {
                                         src={question.imageUrl}
                                         alt="Question"
                                         className="max-w-full max-h-[85vh] w-auto h-auto object-contain"
-                                        style={question.gradualReveal ? {
-                                            clipPath: `inset(${100 - revealPercent}% 0 0 0)`,
-                                        } : undefined}
+                                        style={question.gradualReveal ? (() => {
+                                            const p = 100 - revealPercent;
+                                            const dir = question.revealDirection ?? 'left-to-right';
+                                            const clip = dir === 'bottom-to-top' ? `inset(${p}% 0 0 0)`
+                                                : dir === 'top-to-bottom' ? `inset(0 0 ${p}% 0)`
+                                                    : dir === 'left-to-right' ? `inset(0 ${p}% 0 0)`
+                                                        : `inset(0 0 0 ${p}%)`;
+                                            return { clipPath: clip };
+                                        })() : undefined}
                                     />
 
-                                    {/* Reveal percentage indicator */}
-                                    {question.gradualReveal && (
-                                        <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm font-bold">
-                                            {revealPercent}%
-                                        </div>
-                                    )}
                                 </div>
 
-                                {/* Slider - only for gradual reveal */}
-                                {question.gradualReveal && (
-                                    <div className="w-full max-w-2xl px-4">
+                                {/* Slider + Reveal Answer button row */}
+                                <div className="w-full flex items-center px-4 pb-4">
+                                    <div className="flex-1" />
+                                    {question.gradualReveal && (
                                         <input
                                             type="range"
                                             min="0"
                                             max="100"
                                             value={revealPercent}
                                             onChange={(e) => setRevealPercent(Number(e.target.value))}
-                                            className="w-full h-4 bg-secondary rounded-lg appearance-none cursor-pointer slider-thumb"
+                                            className="w-full max-w-lg h-4 bg-secondary rounded-lg appearance-none cursor-pointer slider-thumb"
                                             style={{
                                                 background: `linear-gradient(to right, var(--primary) 0%, var(--primary) ${revealPercent}%, var(--muted) ${revealPercent}%, var(--muted) 100%)`
                                             }}
                                         />
+                                    )}
+                                    <div className="flex-1 flex justify-end">
+                                        <Button
+                                            onClick={() => setShowAnswer(true)}
+                                            className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4 shrink-0"
+                                        >
+                                            {t(language, 'revealAnswer')}
+                                        </Button>
                                     </div>
-                                )}
+                                </div>
                             </>
                         ) : (
                             /* Answer section - replaces the image */
@@ -189,17 +190,8 @@ export function QuestionModal() {
                         )}
                     </div>
 
-                    <DialogFooter className="w-full flex-col gap-4 mt-auto pb-4">
-                        {!showAnswer ? (
-                            <div className="flex justify-center">
-                                <Button
-                                    onClick={() => setShowAnswer(true)}
-                                    className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-8 py-6"
-                                >
-                                    {t(language, 'revealAnswer')}
-                                </Button>
-                            </div>
-                        ) : (
+                    <DialogFooter className="w-full flex-col! gap-4 mt-auto pb-4">
+                        {showAnswer && (
                             <>
                                 <div className="grid grid-cols-3 gap-4 w-full">
                                     {teams.map(team => (
@@ -227,7 +219,10 @@ export function QuestionModal() {
                                         </div>
                                     ))}
                                 </div>
-                                <div className="flex justify-center">
+                                <div className="w-full flex items-center justify-end gap-2 px-4">
+                                    <Button variant="ghost" onClick={() => setShowAnswer(false)}>
+                                        {t(language, 'back')}
+                                    </Button>
                                     <Button variant="secondary" onClick={handleClose}>
                                         {t(language, 'closeQuestion')}
                                     </Button>
@@ -261,9 +256,10 @@ export function QuestionModal() {
                     </div>
                 </div>
 
-                <DialogFooter className="w-full flex-col items-center sm:flex-col sm:items-center gap-4 mt-auto pb-4">
+                <DialogFooter className="w-full flex-col! gap-4 mt-auto pb-4">
                     {!showAnswer ? (
-                        <div className="flex justify-center gap-4">
+                        <div className="w-full flex items-center px-4">
+                            <div className="flex-1" />
                             {isImageQuestion ? (
                                 <Button
                                     onClick={() => setShowImageReveal(true)}
@@ -272,7 +268,7 @@ export function QuestionModal() {
                                     <Image className="w-6 h-6 mr-2" /> {t(language, 'goToImage')}
                                 </Button>
                             ) : (
-                                <Button onClick={() => setShowAnswer(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-8 py-6">
+                                <Button onClick={() => setShowAnswer(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4">
                                     {t(language, 'showAnswer')}
                                 </Button>
                             )}
@@ -305,12 +301,12 @@ export function QuestionModal() {
                                     </div>
                                 ))}
                             </div>
-                            <div className="flex flex-col items-center gap-2">
-                                <Button variant="secondary" onClick={handleClose}>
-                                    {t(language, 'closeQuestion')}
-                                </Button>
+                            <div className="w-full flex items-center justify-end gap-2 px-4">
                                 <Button variant="ghost" onClick={() => setShowAnswer(false)}>
                                     {t(language, 'back')}
+                                </Button>
+                                <Button variant="secondary" onClick={handleClose}>
+                                    {t(language, 'closeQuestion')}
                                 </Button>
                             </div>
                         </>

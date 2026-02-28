@@ -7,6 +7,7 @@ import newYeardyGame from '@/data/new-yeardy-2025.json';
 export type GamePhase = 'intro' | 'play' | 'final-wager' | 'final-question' | 'final-scoring';
 
 export type QuestionType = 'text' | 'image';
+export type RevealDirection = 'bottom-to-top' | 'top-to-bottom' | 'left-to-right' | 'right-to-left';
 
 export interface Question {
   id: string;
@@ -18,6 +19,7 @@ export interface Question {
   questionType?: QuestionType;
   imageUrl?: string;
   gradualReveal?: boolean;
+  revealDirection?: RevealDirection;
 }
 
 export interface Category {

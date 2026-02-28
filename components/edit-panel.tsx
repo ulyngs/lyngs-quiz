@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
@@ -483,7 +484,7 @@ export function EditPanel() {
                                                                     {t(language, 'textQuestion')}
                                                                 </button>
                                                                 <button
-                                                                    onClick={() => updateQuestion(cat.id, q.id, { questionType: 'image' })}
+                                                                    onClick={() => updateQuestion(cat.id, q.id, { questionType: 'image', gradualReveal: true })}
                                                                     className={cn(
                                                                         "px-2 py-1 text-xs rounded transition-colors",
                                                                         q.questionType === 'image'
@@ -600,16 +601,28 @@ export function EditPanel() {
                                                                 placeholder="https://example.com/image.jpg"
                                                                 className="text-sm!"
                                                             />
-                                                            {/* Gradual reveal checkbox */}
-                                                            <label className="flex items-center gap-2 cursor-pointer">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={q.gradualReveal ?? false}
-                                                                    onChange={(e) => updateQuestion(cat.id, q.id, { gradualReveal: e.target.checked })}
-                                                                    className="rounded border-border"
-                                                                />
-                                                                <span className="text-sm text-muted-foreground">{t(language, 'revealGradually')}</span>
-                                                            </label>
+                                                            {/* Gradual reveal checkbox + direction */}
+                                                            <div className="flex items-center gap-3">
+                                                                <label className="flex items-center gap-2 cursor-pointer">
+                                                                    <Checkbox
+                                                                        checked={q.gradualReveal ?? false}
+                                                                        onCheckedChange={(checked) => updateQuestion(cat.id, q.id, { gradualReveal: !!checked })}
+                                                                    />
+                                                                    <span className="text-sm text-muted-foreground">{t(language, 'revealGradually')}</span>
+                                                                </label>
+                                                                {q.gradualReveal && (
+                                                                    <select
+                                                                        value={q.revealDirection ?? 'left-to-right'}
+                                                                        onChange={(e) => updateQuestion(cat.id, q.id, { revealDirection: e.target.value as import('@/store/game-store').RevealDirection })}
+                                                                        className="text-xs bg-background border border-border rounded px-1.5 py-1 text-foreground"
+                                                                    >
+                                                                        <option value="left-to-right">→ (left to right)</option>
+                                                                        <option value="top-to-bottom">↓ (top to bottom)</option>
+                                                                        <option value="right-to-left">← (right to left)</option>
+                                                                        <option value="bottom-to-top">↑ (bottom to top)</option>
+                                                                    </select>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     )}
                                                     <div className="space-y-1">
