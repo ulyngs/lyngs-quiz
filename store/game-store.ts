@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Language } from '@/lib/translations';
-import sampleGame from '@/data/sample-oxfordy-game.json';
+import sampleGame from '@/data/sample-lyngs-game.json';
 import newYeardyGame from '@/data/new-yeardy-2025.json';
 import { saveImage, generateImageKey } from '@/lib/image-store';
 
@@ -322,7 +322,7 @@ export const useGameStore = create<GameState>()(
       }
     }),
     {
-      name: 'oxfordy-storage',
+      name: 'lyngs-quiz-storage',
       storage: {
         getItem: (name) => {
           const str = localStorage.getItem(name);

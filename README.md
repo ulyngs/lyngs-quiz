@@ -1,4 +1,4 @@
-# Oxfordy Quiz 🎓
+# The Lyngs Quiz 🎓
 
 A sophisticated, academic-style quiz board application built with Next.js. Perfect for classrooms, team building, or game nights where you want a refined, "University Challenge" atmosphere. Fully bilingual in English and Danish.
 
@@ -10,17 +10,16 @@ A sophisticated, academic-style quiz board application built with Next.js. Perfe
   - **Text**: Classic text-based questions and answers.
   - **Image**: Questions with image reveals, including a gradual slider reveal mode.
   - **Progressive Clues**: Questions with 5 clues revealed one at a time — fewer clues means more points.
-  - **Phrase**: Hidden words behind numbered boxes for a song-guessing game.
-- **🏆 Scoreboard**: Track scores for up to 3 teams with editable team names (click to rename, Tab to cycle between teams).
+  - **Phrase**: Hidden words behind numbered boxes for guessing song titles or phrases.
+- **🏆 Scoreboard**: Track scores for to 3 teams with editable team names (click to rename, Tab to cycle between teams).
 - **💾 Save & Load**:
   - Auto-saves your progress locally.
   - Export games to JSON to share or backup.
   - Import existing games to play instantly.
-- **🏁 Final Round**: A dedicated "Final Wager" round where teams bet their points on a final question.
+- **🏁 Final Round**: A dedicated "Final Wager" round where teams bet a proportion of their points before answering a final question.
 - **🌐 Bilingual**: Full English and Danish language support, switchable in settings.
 - **💰 Custom Currency**: Configurable currency symbol (e.g., $, £, €, or any text).
 - **📱 PWA**: Installable as a Progressive Web App with offline support.
-- **🖥️ Optimised for Projectors**: Designed for landscape displays and large screens.
 
 ## Getting Started
 

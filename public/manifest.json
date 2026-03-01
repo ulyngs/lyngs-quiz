@@ -1,6 +1,6 @@
 {
-    "name": "Oxfordy Quiz",
-    "short_name": "Oxfordy",
+    "name": "The Lyngs Quiz",
+    "short_name": "Lyngs Quiz",
     "description": "A prestigious academic-style quiz game featuring text and image questions. Challenge your knowledge in a refined, university-inspired setting.",
     "start_url": "/",
     "display": "standalone",

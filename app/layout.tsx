@@ -20,31 +20,31 @@ const libreBaskerville = Libre_Baskerville({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://oxfordy.vercel.app"),
-  title: "The Oxfordy Quiz - Academic Trivia Challenge",
+  metadataBase: new URL("https://lyngsquiz.vercel.app"),
+  title: "The Lyngs Quiz - Academic Trivia Challenge",
   description: "A distinguished quiz game inspired by classic academic challenges. Featuring text and image questions in a refined, university-style format.",
   manifest: "/manifest.json",
-  keywords: ["quiz", "trivia", "academic", "university challenge", "oxford", "classroom game", "knowledge"],
-  authors: [{ name: "The Oxfordy Quiz" }],
-  creator: "Oxfordy",
+  keywords: ["quiz", "trivia", "academic", "quiz board", "classroom game", "knowledge", "lyngs"],
+  authors: [{ name: "The Lyngs Quiz" }],
+  creator: "Lyngs",
   openGraph: {
     type: "website",
     locale: "en_US",
-    title: "The Oxfordy Quiz - Academic Trivia Challenge",
+    title: "The Lyngs Quiz - Academic Trivia Challenge",
     description: "A distinguished quiz game inspired by classic academic challenges.",
-    siteName: "The Oxfordy Quiz",
+    siteName: "The Lyngs Quiz",
     images: [
       {
         url: "/icon-512.png",
         width: 512,
         height: 512,
-        alt: "The Oxfordy Quiz",
+        alt: "The Lyngs Quiz",
       },
     ],
   },
   twitter: {
     card: "summary",
-    title: "The Oxfordy Quiz - Academic Trivia Challenge",
+    title: "The Lyngs Quiz - Academic Trivia Challenge",
     description: "A distinguished quiz game inspired by classic academic challenges.",
     images: ["/icon-512.png"],
   },

@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Language, t } from "@/lib/translations";
-import { saveImage, deleteImage, generateImageKey, isIdbUrl } from "@/lib/image-store";
+import { saveImage, deleteImage, generateImageKey, isIdbUrl, getImage } from "@/lib/image-store";
 import { useResolvedImageUrl } from "@/hooks/use-resolved-image-url";
 import { fileToDataUrl } from "@/lib/image-convert";
 
@@ -103,7 +103,23 @@ export function EditPanel() {
         try {
             const safeName = game.name.replace(/[\\/:*?"<>|]/g, '_').trim();
             const suggestedName = safeName.endsWith('.json') ? safeName : `${safeName}.json`;
-            const jsonString = JSON.stringify(game, null, 2);
+
+            // Deep clone and resolve idb:// image URLs to embedded base64
+            const exportData = JSON.parse(JSON.stringify(game));
+            if (exportData.categories) {
+                for (const cat of exportData.categories) {
+                    for (const q of cat.questions) {
+                        if (q.imageUrl && isIdbUrl(q.imageUrl)) {
+                            const dataUrl = await getImage(q.imageUrl);
+                            if (dataUrl) {
+                                q.imageUrl = dataUrl;
+                            }
+                        }
+                    }
+                }
+            }
+
+            const jsonString = JSON.stringify(exportData, null, 2);
 
             // Use blob download method (avoids File System Access API security warnings)
             const blob = new Blob([jsonString], { type: 'application/json' });
@@ -127,7 +143,7 @@ export function EditPanel() {
         if (!file) return;
 
         const reader = new FileReader();
-        reader.onload = (event) => {
+        reader.onload = async (event) => {
             try {
                 const config = JSON.parse(event.target?.result as string);
                 if (config && config.categories && Array.isArray(config.categories)) {
@@ -145,6 +161,17 @@ export function EditPanel() {
                         if (!confirmed) {
                             e.target.value = "";
                             return;
+                        }
+                    }
+
+                    // Extract embedded base64 images into IndexedDB
+                    for (const cat of config.categories) {
+                        for (const q of cat.questions) {
+                            if (q.imageUrl && q.imageUrl.startsWith('data:')) {
+                                const key = generateImageKey();
+                                await saveImage(key, q.imageUrl);
+                                q.imageUrl = key;
+                            }
                         }
                     }
 
@@ -226,7 +253,7 @@ export function EditPanel() {
                         id="game-title"
                         value={gameTitle}
                         onChange={(e) => setGameTitle(e.target.value)}
-                        placeholder="Oxfordy"
+                        placeholder="The Lyngs Quiz"
                         className="text-xl! font-bold mt-1"
                     />
                 </div>
