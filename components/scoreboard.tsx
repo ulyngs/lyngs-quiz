@@ -41,6 +41,26 @@ export function Scoreboard() {
             e.preventDefault();
             headingRefs.current[teamId]?.blur();
         }
+        if (e.key === "Tab") {
+            e.preventDefault();
+            // Save current name
+            const el = headingRefs.current[teamId];
+            if (el) {
+                const newName = el.textContent?.trim() || "";
+                if (newName) updateTeamName(teamId, newName);
+                el.contentEditable = "false";
+                el.classList.add("truncate", "select-none");
+            }
+            // Find next team
+            const currentIndex = teams.findIndex(t => t.id === teamId);
+            const nextIndex = e.shiftKey
+                ? (currentIndex - 1 + teams.length) % teams.length
+                : (currentIndex + 1) % teams.length;
+            const nextTeam = teams[nextIndex];
+            if (nextTeam) {
+                handleClick(nextTeam.id);
+            }
+        }
         if (e.key === "Escape") {
             const el = headingRefs.current[teamId];
             if (el) {
@@ -51,7 +71,7 @@ export function Scoreboard() {
                 el.classList.add("truncate", "select-none");
             }
         }
-    }, [teams]);
+    }, [teams, handleClick, updateTeamName]);
 
     return (
         <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-white/10 p-4">
