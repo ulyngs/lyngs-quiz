@@ -112,6 +112,8 @@ export const translations = {
         finalRoundQuestion: 'Final Round Question',
         correctAnswer: 'Correct Answer',
         showWinner: 'Show Winner',
+        winner: 'Winner!',
+        newGame: 'New Game',
         teamsWritingWagers: '(Teams writing wagers on paper...)',
         teamsWritingAnswers: '(Teams writing answers on paper...)',
     },
@@ -226,6 +228,8 @@ export const translations = {
         finalRoundQuestion: 'Finale Spørgsmål',
         correctAnswer: 'Korrekte Svar',
         showWinner: 'Vis Vinder',
+        winner: 'Vinder!',
+        newGame: 'Nyt Spil',
         teamsWritingWagers: '(Hold skriver indsatser på papir...)',
         teamsWritingAnswers: '(Hold skriver svar på papir...)',
     }

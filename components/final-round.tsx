@@ -52,7 +52,7 @@ export function FinalRound() {
         if (Object.keys(scoreChanges).length > 0) {
             const timer = setTimeout(() => {
                 setScoreChanges({});
-            }, 1000);
+            }, 1500);
             return () => clearTimeout(timer);
         }
     }, [scoreChanges]);
@@ -131,7 +131,7 @@ export function FinalRound() {
                         🏆
                     </div>
                     <h1 className="text-5xl md:text-7xl font-display font-bold text-primary uppercase tracking-widest animate-pulse">
-                        Winner!
+                        {t(language, 'winner')}
                     </h1>
                     <div className="text-4xl md:text-6xl font-display font-bold text-foreground mt-8">
                         {winner.name}
@@ -140,15 +140,25 @@ export function FinalRound() {
                         {currencySymbol}{winner.score.toLocaleString()}
                     </div>
 
-                    {/* New Game Button */}
+                    {/* Buttons */}
                     {showNewGameButton && (
-                        <Button
-                            size="lg"
-                            className="mt-12 bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-2xl px-12 py-6 animate-in fade-in slide-in-from-bottom-4 duration-1000"
-                            onClick={handleNewGame}
-                        >
-                            New Game
-                        </Button>
+                        <div className="flex gap-4 items-center mt-12 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+                            <Button
+                                size="lg"
+                                variant="outline"
+                                className="font-bold text-2xl px-12 py-6"
+                                onClick={() => { setShowWinner(false); setShowNewGameButton(false); }}
+                            >
+                                {t(language, 'back')}
+                            </Button>
+                            <Button
+                                size="lg"
+                                className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-2xl px-12 py-6"
+                                onClick={handleNewGame}
+                            >
+                                {t(language, 'newGame')}
+                            </Button>
+                        </div>
                     )}
                 </div>
             </div>
@@ -157,116 +167,150 @@ export function FinalRound() {
 
     if (phase === 'final-wager') {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-8 text-foreground pt-16">
-                <h2 className="text-4xl text-primary font-display uppercase tracking-widest animate-pulse">{t(language, 'finalCategory')}</h2>
-                <Card className="p-8 text-5xl font-bold bg-card border-border text-center shadow-2xl text-card-foreground">
-                    {finalCategory}
-                </Card>
-
-                <div className="text-muted-foreground mt-8">
-                    {t(language, 'teamsWritingWagers')}
+            <div className="flex flex-col items-center min-h-screen text-foreground pt-16 pb-48">
+                <div className="flex-1 flex items-center justify-center">
+                    <div className="flex flex-col items-center">
+                        <h2 className="text-5xl text-primary font-display uppercase tracking-widest animate-pulse mb-8">{t(language, 'finalCategory')}</h2>
+                        <Card className="p-8 text-7xl font-bold bg-card border-border text-center shadow-2xl text-card-foreground">
+                            {finalCategory}
+                        </Card>
+                    </div>
                 </div>
 
-                <Button onClick={handleWagerSubmit} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-12 mt-8">
-                    {t(language, 'revealQuestion')}
-                </Button>
+                <div className="mt-auto flex flex-col items-center space-y-4">
+                    <div className="text-2xl text-muted-foreground">
+                        {t(language, 'teamsWritingWagers')}
+                    </div>
+
+                    <Button onClick={handleWagerSubmit} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-12">
+                        {t(language, 'revealQuestion')}
+                    </Button>
+                </div>
             </div>
         );
     }
 
     if (phase === 'final-question') {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-8 text-foreground px-4">
-                <div className="text-2xl text-primary font-display uppercase tracking-widest mb-4">{t(language, 'finalRoundQuestion')}</div>
-                <div className="text-4xl md:text-6xl font-bold font-display text-center leading-snug max-w-5xl">
-                    {finalQuestion}
+            <div className="flex flex-col items-center min-h-screen text-foreground pt-16 pb-48 px-4">
+                <div className="flex-1 flex items-center justify-center">
+                    <div className="flex flex-col items-center">
+                        <div className="text-3xl text-primary font-display uppercase tracking-widest mb-8">{t(language, 'finalRoundQuestion')}</div>
+                        <div className="text-4xl md:text-6xl font-bold font-display text-center leading-snug max-w-5xl">
+                            {finalQuestion}
+                        </div>
+                    </div>
                 </div>
 
-                <div className="text-muted-foreground animate-bounce mt-12">
-                    {t(language, 'teamsWritingAnswers')}
-                </div>
+                <div className="mt-auto flex flex-col items-center space-y-4">
+                    <div className="text-2xl text-muted-foreground">
+                        {t(language, 'teamsWritingAnswers')}
+                    </div>
 
-                <Button onClick={handleAnswerSubmit} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-12">
-                    {t(language, 'revealAnswer')}
-                </Button>
+                    <div className="flex gap-4 items-center">
+                        <Button onClick={() => setPhase('final-wager')} size="lg" variant="outline" className="font-bold text-xl px-12">
+                            {t(language, 'back')}
+                        </Button>
+                        <Button onClick={handleAnswerSubmit} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-12">
+                            {t(language, 'revealAnswer')}
+                        </Button>
+                    </div>
+                </div>
             </div>
         );
     }
 
     if (phase === 'final-scoring') {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-8 text-foreground w-full max-w-6xl mx-auto">
-                <div className="text-2xl text-primary font-display uppercase tracking-widest mb-4">{t(language, 'correctAnswer')}</div>
-                <div className="text-4xl md:text-5xl font-bold bg-secondary text-secondary-foreground p-6 rounded-xl border border-border">
-                    {finalAnswer}
+            <div className="flex flex-col items-center min-h-screen text-foreground pt-16 pb-48 px-4">
+                <div className="flex-1 flex items-center justify-center w-full max-w-6xl">
+                    <div className="flex flex-col items-center w-full">
+                        <div className="text-3xl text-primary font-display uppercase tracking-widest mb-8">{t(language, 'correctAnswer')}</div>
+                        <div className="text-4xl md:text-5xl font-bold bg-secondary text-secondary-foreground p-6 rounded-xl border border-border">
+                            {finalAnswer}
+                        </div>
+                    </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-8 w-full mt-8">
-                    {teams.map(team => (
-                        <Card key={team.id} className="bg-card border-border p-6 flex flex-col gap-4 items-center shadow-lg">
-                            <h3 className="text-2xl font-bold text-card-foreground">{team.name}</h3>
+                <div className="mt-auto flex flex-col items-center space-y-8 w-full max-w-7xl mx-auto">
+                    <div className="flex justify-around gap-4 w-full">
+                        {teams.map(team => (
+                            <Card key={team.id} className="flex-1 max-w-md bg-card border-border p-6 flex flex-col gap-4 items-center shadow-lg relative overflow-visible">
+                                {scoreChanges[team.id] !== undefined && (
+                                    <div
+                                        className={cn(
+                                            "absolute -top-4 left-1/2 -translate-x-1/2 text-5xl font-bold font-display pointer-events-none z-10 animate-score-float",
+                                            scoreChanges[team.id] > 0 ? "text-green-400" : "text-red-400"
+                                        )}
+                                    >
+                                        {scoreChanges[team.id] > 0 ? "+" : ""}{currencySymbol}{scoreChanges[team.id]}
+                                    </div>
+                                )}
 
-                            <div className="w-full space-y-2">
-                                {(() => {
-                                    const maxWager = Math.max(0, team.score);
-                                    return (
-                                        <>
-                                            <Label className="text-sm text-muted-foreground">{t(language, 'wager')} (Max: {maxWager})</Label>
-                                            <Input
-                                                type="number"
-                                                placeholder={t(language, 'wager')}
-                                                value={wagerInputs[team.id] !== undefined ? wagerInputs[team.id] : (team.wager !== undefined ? team.wager.toString() : '')}
-                                                min={0}
-                                                max={maxWager}
-                                                className="bg-black/20 text-foreground border-border/50 text-center text-lg"
-                                                onChange={(e) => {
-                                                    const inputValue = e.target.value;
-                                                    // Update local state for free typing
-                                                    setWagerInputs(prev => ({ ...prev, [team.id]: inputValue }));
+                                <div className="w-full space-y-2">
+                                    {(() => {
+                                        const maxWager = Math.max(0, team.score);
+                                        return (
+                                            <>
+                                                <Label className="text-sm text-muted-foreground">{t(language, 'wager')} (Max: {maxWager})</Label>
+                                                <Input
+                                                    type="number"
+                                                    placeholder={t(language, 'wager')}
+                                                    value={wagerInputs[team.id] !== undefined ? wagerInputs[team.id] : (team.wager !== undefined ? team.wager.toString() : '')}
+                                                    min={0}
+                                                    max={maxWager}
+                                                    className="bg-black/20 text-foreground border-border/50 text-center text-4xl md:text-4xl h-auto py-3"
+                                                    onChange={(e) => {
+                                                        const inputValue = e.target.value;
+                                                        setWagerInputs(prev => ({ ...prev, [team.id]: inputValue }));
 
-                                                    // Update store only when we have a valid number
-                                                    if (inputValue === '') {
-                                                        updateTeamWager(team.id, 0);
-                                                    } else {
-                                                        const value = parseInt(inputValue);
-                                                        if (!isNaN(value)) {
-                                                            const clampedValue = Math.max(0, Math.min(value, maxWager));
-                                                            updateTeamWager(team.id, clampedValue);
+                                                        if (inputValue === '') {
+                                                            updateTeamWager(team.id, 0);
+                                                        } else {
+                                                            const value = parseInt(inputValue);
+                                                            if (!isNaN(value)) {
+                                                                const clampedValue = Math.max(0, Math.min(value, maxWager));
+                                                                updateTeamWager(team.id, clampedValue);
+                                                            }
                                                         }
-                                                    }
-                                                }}
-                                                onBlur={(e) => {
-                                                    // Sync local state with store value on blur
-                                                    const currentWager = team.wager !== undefined ? team.wager.toString() : '';
-                                                    if (e.target.value === '' || e.target.value !== currentWager) {
-                                                        setWagerInputs(prev => {
-                                                            const newState = { ...prev };
-                                                            delete newState[team.id];
-                                                            return newState;
-                                                        });
-                                                    }
-                                                }}
-                                            />
-                                        </>
-                                    );
-                                })()}
-                            </div>
+                                                    }}
+                                                    onBlur={(e) => {
+                                                        const currentWager = team.wager !== undefined ? team.wager.toString() : '';
+                                                        if (e.target.value === '' || e.target.value !== currentWager) {
+                                                            setWagerInputs(prev => {
+                                                                const newState = { ...prev };
+                                                                delete newState[team.id];
+                                                                return newState;
+                                                            });
+                                                        }
+                                                    }}
+                                                />
+                                            </>
+                                        );
+                                    })()}
+                                </div>
 
-                            <div className="flex gap-4 w-full justify-center">
-                                <Button variant="destructive" className="flex-1" onClick={() => handleScoreUpdate(team.id, false)}>
-                                    {t(language, 'incorrect')}
-                                </Button>
-                                <Button className="bg-green-600 hover:bg-green-700 flex-1" onClick={() => handleScoreUpdate(team.id, true)}>
-                                    {t(language, 'correct')}
-                                </Button>
-                            </div>
-                        </Card>
-                    ))}
+                                <div className="flex gap-4 w-full justify-center">
+                                    <Button variant="destructive" className="flex-1" onClick={() => handleScoreUpdate(team.id, false)}>
+                                        {t(language, 'incorrect')}
+                                    </Button>
+                                    <Button className="bg-green-600 hover:bg-green-700 flex-1" onClick={() => handleScoreUpdate(team.id, true)}>
+                                        {t(language, 'correct')}
+                                    </Button>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+
+                    <div className="flex gap-4 items-center">
+                        <Button size="lg" variant="outline" className="font-bold text-xl px-12" onClick={() => setPhase('final-question')}>
+                            {t(language, 'back')}
+                        </Button>
+                        <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-12" onClick={handleShowWinner}>
+                            {t(language, 'showWinner')}
+                        </Button>
+                    </div>
                 </div>
-
-                <Button variant="outline" className="mt-12" onClick={handleShowWinner}>
-                    {t(language, 'showWinner')}
-                </Button>
             </div>
         );
     }
