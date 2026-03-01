@@ -2,28 +2,56 @@
 
 import { useGameStore } from "@/store/game-store";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Edit2, Save } from "lucide-react";
-import { useState } from "react";
+import { Edit2 } from "lucide-react";
+import { useRef, useCallback } from "react";
 
 export function Scoreboard() {
     const { teams, updateTeamName, updateTeamScore, isScoreEditMode, currencySymbol } = useGameStore();
-    const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
-    const [tempName, setTempName] = useState("");
+    const headingRefs = useRef<Record<string, HTMLHeadingElement | null>>({});
 
-    const handleEditStart = (team: { id: string; name: string }) => {
-        setEditingTeamId(team.id);
-        setTempName(team.name);
-    };
+    const handleClick = useCallback((teamId: string) => {
+        const el = headingRefs.current[teamId];
+        if (!el) return;
+        el.contentEditable = "true";
+        el.classList.remove("truncate", "select-none");
+        el.focus();
+        // Select all text
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+    }, []);
 
-    const handleEditSave = () => {
-        if (editingTeamId) {
-            updateTeamName(editingTeamId, tempName);
-            setEditingTeamId(null);
+    const handleBlur = useCallback((teamId: string) => {
+        const el = headingRefs.current[teamId];
+        if (!el) return;
+        const newName = el.textContent?.trim() || "";
+        if (newName) {
+            updateTeamName(teamId, newName);
         }
-    };
+        el.contentEditable = "false";
+        el.classList.add("truncate", "select-none");
+    }, [updateTeamName]);
+
+    const handleKeyDown = useCallback((e: React.KeyboardEvent, teamId: string) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            headingRefs.current[teamId]?.blur();
+        }
+        if (e.key === "Escape") {
+            const el = headingRefs.current[teamId];
+            if (el) {
+                // Revert to original name
+                const team = teams.find(t => t.id === teamId);
+                if (team) el.textContent = team.name;
+                el.contentEditable = "false";
+                el.classList.add("truncate", "select-none");
+            }
+        }
+    }, [teams]);
 
     return (
         <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-white/10 p-4">
@@ -36,34 +64,23 @@ export function Scoreboard() {
                             "bg-card"
                         )}
                     >
-                        <div className="w-full flex items-center justify-between min-h-[40px]">
-                            {editingTeamId === team.id ? (
-                                <div className="flex gap-2 w-full">
-                                    <Input
-                                        value={tempName}
-                                        onChange={(e) => setTempName(e.target.value)}
-                                        className="h-8 text-center bg-black/50 border-white/30 text-white"
-                                        autoFocus
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter') handleEditSave();
-                                        }}
-                                    />
-                                    <Button size="icon" variant="ghost" onClick={handleEditSave} className="h-8 w-8">
-                                        <Save className="w-4 h-4 text-green-400" />
-                                    </Button>
-                                </div>
-                            ) : (
-                                <div
-                                    className="flex items-center justify-center w-full relative group cursor-pointer hover:bg-white/10 rounded px-2 py-1 transition-colors"
-                                    onClick={() => handleEditStart(team)}
-                                    title="Click to edit name"
+                        <div className="w-full flex items-center justify-center min-h-[40px]">
+                            <div
+                                className="flex items-center justify-center w-full relative group cursor-pointer hover:bg-white/10 rounded px-2 py-1 transition-colors"
+                                onClick={() => handleClick(team.id)}
+                                title="Click to edit name"
+                            >
+                                <h3
+                                    ref={(el) => { headingRefs.current[team.id] = el; }}
+                                    className="text-3xl font-display uppercase tracking-wider text-card-foreground truncate select-none outline-none"
+                                    onBlur={() => handleBlur(team.id)}
+                                    onKeyDown={(e) => handleKeyDown(e, team.id)}
+                                    suppressContentEditableWarning
                                 >
-                                    <h3 className="text-3xl font-display uppercase tracking-wider text-card-foreground truncate select-none">
-                                        {team.name}
-                                    </h3>
-                                    <Edit2 className="w-3 h-3 text-card-foreground/50 ml-2 opacity-0 group-hover:opacity-100 transition-opacity absolute right-2" />
-                                </div>
-                            )}
+                                    {team.name}
+                                </h3>
+                                <Edit2 className="w-5 h-5 text-card-foreground/50 ml-2 opacity-0 group-hover:opacity-100 transition-opacity absolute right-2" />
+                            </div>
                         </div>
 
                         <div className={cn(
