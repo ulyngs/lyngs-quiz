@@ -86,6 +86,7 @@ interface GameState {
   updateTeamWager: (teamId: string, wager: number) => void;
   updateTeamFinalAnswer: (teamId: string, answer: string) => void;
   setFinalRoundData: (category: string, question: string, answer: string) => void;
+  reorderQuestion: (categoryId: string, fromIndex: number, toIndex: number) => void;
   resetGame: () => void;
   createNewGame: () => void;
 
@@ -200,6 +201,21 @@ export const useGameStore = create<GameState>()(
         })),
 
       setCurrentQuestion: (currentQuestion) => set({ currentQuestion }),
+
+      reorderQuestion: (catId, fromIndex, toIndex) =>
+        set((state) => ({
+          categories: state.categories.map((c) => {
+            if (c.id !== catId) return c;
+            const pointSlots = c.questions.map((q) => q.points);
+            const newQuestions = [...c.questions];
+            const [moved] = newQuestions.splice(fromIndex, 1);
+            newQuestions.splice(toIndex, 0, moved);
+            return {
+              ...c,
+              questions: newQuestions.map((q, i) => ({ ...q, points: pointSlots[i] })),
+            };
+          }),
+        })),
 
       updateTeamScore: (teamId, delta) =>
         set((state) => ({

@@ -42,6 +42,7 @@ export function EditPanel() {
         categories,
         updateCategoryTitle,
         updateQuestion,
+        reorderQuestion,
         isEditMode,
         setEditMode,
         currencySymbol,
@@ -77,6 +78,8 @@ export function EditPanel() {
     });
     const fileInputRef = useRef<HTMLInputElement>(null);
     const sidebarRef = useRef<HTMLDivElement>(null);
+    const [dragFromIndex, setDragFromIndex] = useState<number | null>(null);
+    const [dragCategoryId, setDragCategoryId] = useState<string | null>(null);
 
     const toggleSection = (id: string) => {
         setCollapsedSections(prev => ({ ...prev, [id]: !prev[id] }));
@@ -517,10 +520,50 @@ export function EditPanel() {
                                     </TabsList>
                                     {categories.map(cat => (
                                         <TabsContent key={cat.id} value={cat.id} className="space-y-6 pt-4">
-                                            {cat.questions.map(q => (
-                                                <Card key={q.id} className="p-3">
+                                            {cat.questions.map((q, qIndex) => (
+                                                <Card
+                                                    key={q.id}
+                                                    className={cn(
+                                                        "p-3 transition-all duration-150",
+                                                        dragFromIndex === qIndex && dragCategoryId === cat.id
+                                                            ? "opacity-40"
+                                                            : ""
+                                                    )}
+                                                    draggable
+                                                    onDragStart={(e) => {
+                                                        setDragFromIndex(qIndex);
+                                                        setDragCategoryId(cat.id);
+                                                        e.dataTransfer.effectAllowed = 'move';
+                                                        e.dataTransfer.setData('text/plain', String(qIndex));
+                                                    }}
+                                                    onDragOver={(e) => {
+                                                        e.preventDefault();
+                                                        e.dataTransfer.dropEffect = 'move';
+                                                        if (dragFromIndex !== null && dragCategoryId === cat.id && dragFromIndex !== qIndex) {
+                                                            reorderQuestion(cat.id, dragFromIndex, qIndex);
+                                                            setDragFromIndex(qIndex);
+                                                        }
+                                                    }}
+                                                    onDrop={(e) => {
+                                                        e.preventDefault();
+                                                        setDragFromIndex(null);
+                                                        setDragCategoryId(null);
+                                                    }}
+                                                    onDragEnd={() => {
+                                                        setDragFromIndex(null);
+                                                        setDragCategoryId(null);
+                                                    }}
+                                                >
                                                     <div className="flex items-center justify-between mb-2">
-                                                        <div className="font-bold text-base text-muted-foreground">{currencySymbol}{q.points}</div>
+                                                        <div className="flex items-center gap-2">
+                                                            <div
+                                                                className="cursor-grab active:cursor-grabbing text-muted-foreground/50 hover:text-muted-foreground transition-colors select-none"
+                                                                title="Drag to reorder"
+                                                            >
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                                                            </div>
+                                                            <div className="font-bold text-base text-muted-foreground">{currencySymbol}{q.points}</div>
+                                                        </div>
                                                         <div className="flex items-center gap-2">
                                                             <Label className="text-sm text-muted-foreground">{t(language, 'questionType')}:</Label>
                                                             <div className="flex gap-1">
@@ -614,10 +657,12 @@ export function EditPanel() {
                                                                         : "border-muted-foreground/30"
                                                             )}
                                                             onDragOver={(e) => {
+                                                                if (dragFromIndex !== null) return;
                                                                 e.preventDefault();
                                                                 e.stopPropagation();
                                                             }}
                                                             onDragEnter={(e) => {
+                                                                if (dragFromIndex !== null) return;
                                                                 e.preventDefault();
                                                                 e.stopPropagation();
                                                                 setDragOverQuestionId(q.id);
