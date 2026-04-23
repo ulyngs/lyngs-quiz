@@ -87,6 +87,7 @@ interface GameState {
   updateTeamFinalAnswer: (teamId: string, answer: string) => void;
   setFinalRoundData: (category: string, question: string, answer: string) => void;
   reorderQuestion: (categoryId: string, fromIndex: number, toIndex: number) => void;
+  reorderCategory: (fromIndex: number, toIndex: number) => void;
   resetGame: () => void;
   createNewGame: () => void;
 
@@ -216,6 +217,14 @@ export const useGameStore = create<GameState>()(
             };
           }),
         })),
+
+      reorderCategory: (fromIndex, toIndex) =>
+        set((state) => {
+          const newCategories = [...state.categories];
+          const [moved] = newCategories.splice(fromIndex, 1);
+          newCategories.splice(toIndex, 0, moved);
+          return { categories: newCategories };
+        }),
 
       updateTeamScore: (teamId, delta) =>
         set((state) => ({

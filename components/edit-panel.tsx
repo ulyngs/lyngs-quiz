@@ -43,6 +43,7 @@ export function EditPanel() {
         updateCategoryTitle,
         updateQuestion,
         reorderQuestion,
+        reorderCategory,
         isEditMode,
         setEditMode,
         currencySymbol,
@@ -80,6 +81,7 @@ export function EditPanel() {
     const sidebarRef = useRef<HTMLDivElement>(null);
     const [dragFromIndex, setDragFromIndex] = useState<number | null>(null);
     const [dragCategoryId, setDragCategoryId] = useState<string | null>(null);
+    const [dragCatFromIndex, setDragCatFromIndex] = useState<number | null>(null);
 
     const toggleSection = (id: string) => {
         setCollapsedSections(prev => ({ ...prev, [id]: !prev[id] }));
@@ -480,8 +482,45 @@ export function EditPanel() {
                         {!collapsedSections['categories'] && (
                             <div className="space-y-2 mt-3 px-1">
                                 {categories.map((cat, index) => (
-                                    <div key={cat.id} className="grid w-full items-center gap-1.5">
-                                        <Label htmlFor={`cat-${cat.id}`} className="text-lg">{t(language, 'category')} {index + 1}</Label>
+                                    <div
+                                        key={cat.id}
+                                        className={cn(
+                                            "grid w-full items-center gap-1.5 p-2 rounded-lg border border-transparent transition-all duration-150",
+                                            dragCatFromIndex === index
+                                                ? "opacity-40"
+                                                : ""
+                                        )}
+                                        draggable
+                                        onDragStart={(e) => {
+                                            setDragCatFromIndex(index);
+                                            e.dataTransfer.effectAllowed = 'move';
+                                            e.dataTransfer.setData('text/plain', `cat-${index}`);
+                                        }}
+                                        onDragOver={(e) => {
+                                            e.preventDefault();
+                                            e.dataTransfer.dropEffect = 'move';
+                                            if (dragCatFromIndex !== null && dragCatFromIndex !== index) {
+                                                reorderCategory(dragCatFromIndex, index);
+                                                setDragCatFromIndex(index);
+                                            }
+                                        }}
+                                        onDrop={(e) => {
+                                            e.preventDefault();
+                                            setDragCatFromIndex(null);
+                                        }}
+                                        onDragEnd={() => {
+                                            setDragCatFromIndex(null);
+                                        }}
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <div
+                                                className="cursor-grab active:cursor-grabbing text-muted-foreground/50 hover:text-muted-foreground transition-colors select-none shrink-0"
+                                                title="Drag to reorder"
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                                            </div>
+                                            <Label htmlFor={`cat-${cat.id}`} className="text-lg">{t(language, 'category')} {index + 1}</Label>
+                                        </div>
                                         <Input
                                             id={`cat-${cat.id}`}
                                             value={cat.title}
