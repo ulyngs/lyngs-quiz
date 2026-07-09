@@ -14,6 +14,7 @@ import { Language, t } from "@/lib/translations";
 import { saveImage, deleteImage, generateImageKey, isIdbUrl, getImage } from "@/lib/image-store";
 import { useResolvedImageUrl } from "@/hooks/use-resolved-image-url";
 import { fileToDataUrl } from "@/lib/image-convert";
+import { Plus, Trash2 } from "lucide-react";
 
 /** Small subcomponent so we can use the useResolvedImageUrl hook inside a .map() */
 function ImagePreview({ imageUrl, onRemove }: { imageUrl: string; onRemove: () => void }) {
@@ -44,6 +45,8 @@ export function EditPanel() {
         updateQuestion,
         reorderQuestion,
         reorderCategory,
+        addCategory,
+        removeCategory,
         isEditMode,
         setEditMode,
         currencySymbol,
@@ -519,7 +522,18 @@ export function EditPanel() {
                                             >
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
                                             </div>
-                                            <Label htmlFor={`cat-${cat.id}`} className="text-lg">{t(language, 'category')} {index + 1}</Label>
+                                            <Label htmlFor={`cat-${cat.id}`} className="text-lg flex-1">{t(language, 'category')} {index + 1}</Label>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                onClick={() => removeCategory(cat.id)}
+                                                disabled={categories.length <= 1}
+                                                className="text-muted-foreground hover:text-destructive shrink-0"
+                                                title={t(language, 'removeCategory')}
+                                            >
+                                                <Trash2 className="size-4" />
+                                            </Button>
                                         </div>
                                         <Input
                                             id={`cat-${cat.id}`}
@@ -530,6 +544,17 @@ export function EditPanel() {
                                         />
                                     </div>
                                 ))}
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={addCategory}
+                                    disabled={categories.length >= 8}
+                                    className="w-full mt-2"
+                                >
+                                    <Plus className="size-4" />
+                                    {t(language, 'addCategory')}
+                                </Button>
                             </div>
                         )}
                     </section>

@@ -7,11 +7,13 @@ import { RotateCcw } from "lucide-react";
 
 export function GameBoard() {
     const { categories, setCurrentQuestion, currencySymbol, isScoreEditMode, restoreQuestion } = useGameStore();
+    const questionCount = Math.max(...categories.map((category) => category.questions.length), 0);
+    const gridStyle = { gridTemplateColumns: `repeat(${categories.length}, minmax(0, 1fr))` };
 
     return (
         <div className={cn("w-full max-w-[90vw] mx-auto px-4 pt-8 space-y-4", isScoreEditMode ? "pb-22" : "pb-13")}>
             {/* Category Headers */}
-            <div className="grid grid-cols-5 gap-4 mb-4">
+            <div className="grid gap-4 mb-4" style={gridStyle}>
                 {categories.map((category) => (
                     <Card
                         key={category.id}
@@ -23,10 +25,13 @@ export function GameBoard() {
             </div>
 
             {/* Questions Grid */}
-            <div className="grid grid-cols-5 gap-4">
-                {Array.from({ length: 5 }).map((_, rowIndex) => (
+            <div className="grid gap-4" style={gridStyle}>
+                {Array.from({ length: questionCount }).map((_, rowIndex) => (
                     categories.map((category) => {
                         const question = category.questions[rowIndex];
+                        if (!question) {
+                            return <div key={`${category.id}-${rowIndex}`} aria-hidden className="h-16 md:h-28" />;
+                        }
                         return (
                             <Card
                                 key={question.id}

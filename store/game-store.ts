@@ -88,6 +88,8 @@ interface GameState {
   setFinalRoundData: (category: string, question: string, answer: string) => void;
   reorderQuestion: (categoryId: string, fromIndex: number, toIndex: number) => void;
   reorderCategory: (fromIndex: number, toIndex: number) => void;
+  addCategory: () => void;
+  removeCategory: (categoryId: string) => void;
   resetGame: () => void;
   createNewGame: () => void;
 
@@ -104,17 +106,34 @@ const initialTeams: Team[] = [
   { id: 'team-3', name: 'Team 3', score: 0, wager: 0, finalAnswer: '' },
 ];
 
-// Blank template for creating new games
-const blankCategories: Category[] = Array.from({ length: 5 }, (_, i) => ({
-  id: `cat-${i}`,
-  title: '',
-  questions: [100, 200, 300, 400, 500].map((points, j) => ({
-    id: `q-${i}-${j}`,
-    points,
+const MIN_CATEGORIES = 1;
+const MAX_CATEGORIES = 8;
+const DEFAULT_QUESTION_COUNT = 5;
+
+function createBlankQuestions(count: number, categoryId: string): Question[] {
+  return Array.from({ length: count }, (_, j) => ({
+    id: `q-${categoryId}-${j}`,
+    points: (j + 1) * 100,
     question: '',
     answer: '',
     isAnswered: false,
-  })),
+  }));
+}
+
+function createBlankCategory(questionCount = DEFAULT_QUESTION_COUNT): Category {
+  const id = `cat-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  return {
+    id,
+    title: '',
+    questions: createBlankQuestions(questionCount, id),
+  };
+}
+
+// Blank template for creating new games
+const blankCategories: Category[] = Array.from({ length: 5 }, (_, i) => ({
+  ...createBlankCategory(DEFAULT_QUESTION_COUNT),
+  id: `cat-${i}`,
+  questions: createBlankQuestions(DEFAULT_QUESTION_COUNT, `cat-${i}`),
 }));
 
 // Pre-loaded games, sorted by savedAt (most recent first)
@@ -224,6 +243,23 @@ export const useGameStore = create<GameState>()(
           const [moved] = newCategories.splice(fromIndex, 1);
           newCategories.splice(toIndex, 0, moved);
           return { categories: newCategories };
+        }),
+
+      addCategory: () =>
+        set((state) => {
+          if (state.categories.length >= MAX_CATEGORIES) return state;
+          const questionCount = state.categories[0]?.questions.length || DEFAULT_QUESTION_COUNT;
+          return { categories: [...state.categories, createBlankCategory(questionCount)] };
+        }),
+
+      removeCategory: (categoryId) =>
+        set((state) => {
+          if (state.categories.length <= MIN_CATEGORIES) return state;
+          return {
+            categories: state.categories.filter((c) => c.id !== categoryId),
+            currentQuestion:
+              state.currentQuestion?.categoryId === categoryId ? null : state.currentQuestion,
+          };
         }),
 
       updateTeamScore: (teamId, delta) =>
