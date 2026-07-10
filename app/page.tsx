@@ -6,6 +6,7 @@ import { Scoreboard } from "@/components/scoreboard";
 import { QuestionModal } from "@/components/question-modal";
 import { EditPanel } from "@/components/edit-panel";
 import { FinalRound } from "@/components/final-round";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useGameStore } from "@/store/game-store";
 import { Button } from "@/components/ui/button";
 import { Trophy, Edit2, Settings2, RotateCcw, ArrowLeft } from "lucide-react";
@@ -19,15 +20,21 @@ export default function Home() {
     isEditMode, setEditMode,
     isScoreEditMode, setScoreEditMode,
     phase, setPhase,
-    categories, resetGame, createNewGame,
+    resetGame, createNewGame,
     gameTitle,
     language, setLanguage,
     fontSize,
-    currentQuestion
+    currentQuestion,
+    savedGames,
+    loadGame,
   } = useGameStore();
+
+  const hasActiveGame = !!gameTitle;
+  const sortedSavedGames = [...savedGames].sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
 
   // Prevent hydration errors with simple mounted check
   const [mounted, setMounted] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   useEffect(() => setMounted(true), []);
 
   // Track if the phase change was triggered by browser navigation (to avoid pushing duplicate states)
@@ -95,15 +102,84 @@ export default function Home() {
       {/* Main Game Area */}
       <div className="flex-1 overflow-y-auto pb-32">
         {phase === 'intro' ? (
-          <div className="flex flex-col items-center justify-center h-[60vh] gap-8">
-            <h2 className="text-5xl md:text-7xl font-display text-primary font-bold text-center tracking-tight drop-shadow-md">{t(language, 'welcomeTo')} {gameTitle}</h2>
-            <div className="flex gap-4">
-              <Button size="lg" className="text-2xl px-12 py-8 bg-primary text-primary-foreground hover:scale-105 transition-transform hover:bg-primary/90 rounded-xl font-display tracking-wider border border-primary/20" onClick={() => setPhase('play')}>
-                {t(language, 'start')} {gameTitle}
-              </Button>
-              <Button size="lg" className="text-2xl px-12 py-8 bg-secondary text-secondary-foreground hover:scale-105 transition-transform hover:bg-secondary/80 rounded-xl font-display tracking-wider border border-border" onClick={() => { createNewGame(); setEditMode(true); }}>
-                {t(language, 'createGame')}
-              </Button>
+          <div className="flex flex-col items-center justify-center h-[60vh] gap-8 px-4">
+            <div className="text-center space-y-3">
+              <h2 className="text-5xl md:text-7xl font-display text-primary font-bold tracking-tight drop-shadow-md">
+                {t(language, 'welcomeTo')} {hasActiveGame ? gameTitle : t(language, 'appName')}
+              </h2>
+            </div>
+
+            <div className="flex flex-col items-center gap-4 w-full max-w-3xl">
+              {hasActiveGame && (
+                <Button
+                  size="lg"
+                  className="text-2xl px-12 py-8 bg-primary text-primary-foreground hover:scale-105 transition-transform hover:bg-primary/90 rounded-xl font-display tracking-wider border border-primary/20"
+                  onClick={() => setPhase('play')}
+                >
+                  {t(language, 'startGame')}
+                </Button>
+              )}
+
+              <div className="flex flex-wrap justify-center gap-4 w-full">
+                <Button
+                  size="lg"
+                  className="text-2xl px-12 py-8 bg-secondary text-secondary-foreground hover:scale-105 transition-transform hover:bg-secondary/80 rounded-xl font-display tracking-wider border border-border"
+                  onClick={() => { createNewGame(); setEditMode(true); }}
+                >
+                  {t(language, 'createGame')}
+                </Button>
+
+                <div className="relative">
+                  <select
+                    id="load-game"
+                    aria-label={t(language, 'loadGame')}
+                    className={cn(
+                      "appearance-none cursor-pointer text-center",
+                      "text-2xl pl-12 pr-16 py-8",
+                      "bg-secondary text-secondary-foreground hover:scale-105 transition-transform hover:bg-secondary/80",
+                      "rounded-xl font-display tracking-wider border border-border",
+                      "focus:outline-none focus:ring-2 focus:ring-primary/40",
+                      sortedSavedGames.length === 0 && "opacity-60 cursor-not-allowed"
+                    )}
+                    defaultValue=""
+                    disabled={sortedSavedGames.length === 0}
+                    onChange={(e) => {
+                      const name = e.target.value;
+                      if (!name) return;
+                      const game = savedGames.find((g) => g.name === name);
+                      if (game) {
+                        loadGame(game);
+                        setEditMode(false);
+                      }
+                      e.target.value = '';
+                    }}
+                  >
+                    <option value="" disabled>
+                      {sortedSavedGames.length > 0 ? t(language, 'loadGame') : t(language, 'noSavedGames')}
+                    </option>
+                    {sortedSavedGames.map((game) => (
+                      <option key={game.name} value={game.name}>
+                        {game.name}
+                      </option>
+                    ))}
+                  </select>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 text-secondary-foreground opacity-70"
+                    aria-hidden
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </div>
+              </div>
             </div>
           </div>
         ) : phase === 'play' ? (
@@ -223,18 +299,27 @@ export default function Home() {
             variant="ghost"
             size="icon"
             className="h-8 w-8 rounded transition-colors text-foreground bg-transparent hover:bg-primary hover:text-primary-foreground"
-            onClick={() => {
-              if (window.confirm(t(language, 'resetGameWarning'))) {
-                resetGame();
-                setPhase('intro');
-              }
-            }}
+            onClick={() => setShowResetConfirm(true)}
             title={t(language, 'resetAll')}
           >
             <RotateCcw className="w-4 h-4" />
           </Button>
         </div>
       )}
+
+      <ConfirmDialog
+        open={showResetConfirm}
+        onOpenChange={setShowResetConfirm}
+        title={t(language, 'resetAll')}
+        description={t(language, 'resetGameWarning')}
+        confirmLabel={t(language, 'resetAll')}
+        cancelLabel={t(language, 'cancel')}
+        destructive
+        onConfirm={() => {
+          resetGame();
+          setPhase('intro');
+        }}
+      />
 
       {/* Reset Button (Hidden usually, purely for debug or host) -> Maybe adding it near switch */}
       <div className="fixed top-4 left-4 opacity-0 hover:opacity-100 transition-opacity">

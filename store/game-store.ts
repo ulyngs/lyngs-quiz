@@ -137,30 +137,32 @@ const blankCategories: Category[] = Array.from({ length: 5 }, (_, i) => ({
   questions: createBlankQuestions(DEFAULT_QUESTION_COUNT, `cat-${i}`),
 }));
 
-// Pre-loaded games, sorted by savedAt (most recent first)
+// Sample games available in the Load list (not auto-loaded)
 const preloadedGames: GameConfig[] = [newYeardyGame, sampleGame].sort(
   (a, b) => (b.savedAt || 0) - (a.savedAt || 0)
 );
 
-// The most recent game will be loaded by default
-const defaultGame = preloadedGames[0];
+const emptyCategories: Category[] = blankCategories.map((c) => ({
+  ...c,
+  questions: c.questions.map((q) => ({ ...q })),
+}));
 
 export const useGameStore = create<GameState>()(
   persist(
     (set, get) => ({
       isEditMode: false,
       isScoreEditMode: false,
-      currencySymbol: defaultGame.currencySymbol,
+      currencySymbol: '$',
       phase: 'intro',
-      categories: defaultGame.categories,
+      categories: emptyCategories,
       teams: initialTeams,
       currentQuestion: null,
-      finalCategory: defaultGame.finalCategory,
-      finalQuestion: defaultGame.finalQuestion,
-      finalAnswer: defaultGame.finalAnswer,
+      finalCategory: '',
+      finalQuestion: '',
+      finalAnswer: '',
       savedGames: preloadedGames,
       lastSavedHash: '',
-      gameTitle: defaultGame.name,
+      gameTitle: '',
       language: 'en',
       fontSize: 'medium',
 
@@ -406,11 +408,11 @@ export const useGameStore = create<GameState>()(
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<GameState> | undefined;
 
-        // Ensure preloaded games are always present in savedGames
+        // Ensure sample games are always present in savedGames
         const existingSavedGames = persisted?.savedGames || [];
         const mergedSavedGames = [...preloadedGames];
 
-        // Add any user-saved games that aren't preloaded
+        // Add any user-saved games that aren't samples
         for (const game of existingSavedGames) {
           if (!preloadedGames.some(p => p.name === game.name)) {
             mergedSavedGames.push(game);
@@ -420,38 +422,33 @@ export const useGameStore = create<GameState>()(
         // Sort by savedAt (most recent first)
         mergedSavedGames.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
 
-        // Find the most recent game to use as default
-        const mostRecentGame = mergedSavedGames[0];
+        // Keep whatever game was active (loaded or newly created), even if not yet saved
+        const hasActiveGame = !!persisted?.gameTitle;
 
-        // Check if persisted state has a "real" game loaded (not empty placeholder)
-        // If the game title matches a saved game, use persisted state; otherwise load most recent
-        const hasRealGame = persisted?.gameTitle &&
-          mergedSavedGames.some(g => g.name === persisted.gameTitle);
-
-        if (hasRealGame && persisted) {
-          // User has a real game, keep their state but ensure savedGames includes preloaded
+        if (hasActiveGame && persisted) {
           return {
             ...currentState,
             ...persisted,
             savedGames: mergedSavedGames,
-          };
-        } else {
-          // Load the most recent game
-          return {
-            ...currentState,
-            ...persisted,
-            categories: mostRecentGame.categories,
-            currencySymbol: mostRecentGame.currencySymbol,
-            finalCategory: mostRecentGame.finalCategory,
-            finalQuestion: mostRecentGame.finalQuestion,
-            finalAnswer: mostRecentGame.finalAnswer,
-            gameTitle: mostRecentGame.name,
-            savedGames: mergedSavedGames,
-            phase: 'intro' as GamePhase,
-            teams: initialTeams,
-            currentQuestion: null,
           };
         }
+
+        // First launch (or no active game): stay empty — don't auto-load a sample
+        return {
+          ...currentState,
+          ...persisted,
+          categories: emptyCategories,
+          currencySymbol: '$',
+          finalCategory: '',
+          finalQuestion: '',
+          finalAnswer: '',
+          gameTitle: '',
+          savedGames: mergedSavedGames,
+          phase: 'intro' as GamePhase,
+          teams: initialTeams,
+          currentQuestion: null,
+          lastSavedHash: '',
+        };
       },
       onRehydrateStorage: () => {
         // After hydration, migrate any data: URLs to IndexedDB

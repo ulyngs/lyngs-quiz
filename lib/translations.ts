@@ -4,9 +4,13 @@ export const translations = {
     en: {
         // Game phases and buttons
         welcomeTo: 'Welcome to',
+        appName: 'the Lyngs Quiz',
         startGame: 'Start Game',
         start: 'Start',
         createGame: 'Create Game',
+        loadGame: 'Load Game',
+        selectGame: 'Select a game…',
+        noSavedGames: 'No saved games yet',
         finalRound: 'Final Round',
         goToFinal: 'Go to Final',
         placeWagers: 'Place Wagers',
@@ -88,6 +92,7 @@ export const translations = {
         importFromFile: 'Import from File',
         areYouSure: 'Are you sure?',
         cancel: 'Cancel',
+        confirm: 'Confirm',
         deleteForever: 'Delete Forever',
         exported: 'Exported',
         loaded: 'Loaded',
@@ -128,9 +133,13 @@ export const translations = {
     da: {
         // Game phases and buttons
         welcomeTo: 'Velkommen til',
+        appName: 'the Lyngs Quiz',
         startGame: 'Start Spil',
         start: 'Start',
         createGame: 'Opret Spil',
+        loadGame: 'Indlæs Spil',
+        selectGame: 'Vælg et spil…',
+        noSavedGames: 'Ingen gemte spil endnu',
         finalRound: 'Finalen',
         goToFinal: 'Gå til Finalen',
         placeWagers: 'Placér Indsatser',
@@ -212,6 +221,7 @@ export const translations = {
         importFromFile: 'Importér fra Fil',
         areYouSure: 'Er du sikker?',
         cancel: 'Annuller',
+        confirm: 'Bekræft',
         deleteForever: 'Slet for Altid',
         exported: 'Eksporteret',
         loaded: 'Indlæst',

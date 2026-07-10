@@ -15,6 +15,8 @@ import { saveImage, deleteImage, generateImageKey, isIdbUrl, getImage } from "@/
 import { useResolvedImageUrl } from "@/hooks/use-resolved-image-url";
 import { fileToDataUrl } from "@/lib/image-convert";
 import { Plus, Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import type { GameConfig } from "@/store/game-store";
 
 /** Small subcomponent so we can use the useResolvedImageUrl hook inside a .map() */
 function SoundPreview({ soundUrl, onRemove }: { soundUrl: string; onRemove: () => void }) {
@@ -102,6 +104,26 @@ export function EditPanel() {
     const [dragFromIndex, setDragFromIndex] = useState<number | null>(null);
     const [dragCategoryId, setDragCategoryId] = useState<string | null>(null);
     const [dragCatFromIndex, setDragCatFromIndex] = useState<number | null>(null);
+    const [pendingConfirm, setPendingConfirm] = useState<(() => void) | null>(null);
+
+    const hasUnsavedChanges = () => {
+        const currentHash = JSON.stringify({
+            categories,
+            currencySymbol,
+            finalCategory,
+            finalQuestion,
+            finalAnswer,
+        });
+        return !!(lastSavedHash && currentHash !== lastSavedHash);
+    };
+
+    const confirmIfUnsaved = (action: () => void) => {
+        if (hasUnsavedChanges()) {
+            setPendingConfirm(() => action);
+            return;
+        }
+        action();
+    };
 
     const toggleSection = (id: string) => {
         setCollapsedSections(prev => ({ ...prev, [id]: !prev[id] }));
@@ -169,6 +191,30 @@ export function EditPanel() {
         }
     };
 
+    const applyImportedGame = async (config: GameConfig, fileName: string) => {
+        // Extract embedded base64 images/sounds into IndexedDB
+        for (const cat of config.categories) {
+            for (const q of cat.questions) {
+                if (q.imageUrl && q.imageUrl.startsWith('data:')) {
+                    const key = generateImageKey();
+                    await saveImage(key, q.imageUrl);
+                    q.imageUrl = key;
+                }
+                if (q.soundUrl && q.soundUrl.startsWith('data:')) {
+                    const key = generateImageKey();
+                    await saveImage(key, q.soundUrl);
+                    q.soundUrl = key;
+                }
+            }
+        }
+
+        loadGame(config);
+        importGame(config);
+        const nameFromFile = fileName.replace(/\.json$/i, '');
+        setSaveName(nameFromFile);
+        showFeedback("Game imported and loaded successfully!");
+    };
+
     const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -178,47 +224,9 @@ export function EditPanel() {
             try {
                 const config = JSON.parse(event.target?.result as string);
                 if (config && config.categories && Array.isArray(config.categories)) {
-                    // Check for unsaved changes before loading
-                    const currentHash = JSON.stringify({
-                        categories,
-                        currencySymbol,
-                        finalCategory,
-                        finalQuestion,
-                        finalAnswer,
+                    confirmIfUnsaved(() => {
+                        void applyImportedGame(config, file.name);
                     });
-
-                    if (lastSavedHash && currentHash !== lastSavedHash) {
-                        const confirmed = window.confirm("You have unsaved changes to your current game board. Are you sure you want to load another game? Your current changes will be lost.");
-                        if (!confirmed) {
-                            e.target.value = "";
-                            return;
-                        }
-                    }
-
-                    // Extract embedded base64 images into IndexedDB
-                    for (const cat of config.categories) {
-                        for (const q of cat.questions) {
-                            if (q.imageUrl && q.imageUrl.startsWith('data:')) {
-                                const key = generateImageKey();
-                                await saveImage(key, q.imageUrl);
-                                q.imageUrl = key;
-                            }
-                            if (q.soundUrl && q.soundUrl.startsWith('data:')) {
-                                const key = generateImageKey();
-                                await saveImage(key, q.soundUrl);
-                                q.soundUrl = key;
-                            }
-                        }
-                    }
-
-                    // Load the game immediately
-                    loadGame(config);
-                    // Also add it to saved games
-                    importGame(config);
-                    // Set the Game Name input to the filename (without .json extension)
-                    const nameFromFile = file.name.replace(/\.json$/i, '');
-                    setSaveName(nameFromFile);
-                    showFeedback("Game imported and loaded successfully!");
                 } else {
                     showFeedback("Invalid game file format", "error");
                 }
@@ -423,22 +431,11 @@ export function EditPanel() {
                                                                 className="h-7 w-7 text-green-500"
                                                                 title={t(language, 'restore')}
                                                                 onClick={() => {
-                                                                    const currentHash = JSON.stringify({
-                                                                        categories,
-                                                                        currencySymbol,
-                                                                        finalCategory,
-                                                                        finalQuestion,
-                                                                        finalAnswer,
+                                                                    confirmIfUnsaved(() => {
+                                                                        loadGame(game);
+                                                                        setSaveName(game.name);
+                                                                        showFeedback(`Loaded "${game.name}"`);
                                                                     });
-
-                                                                    if (lastSavedHash && currentHash !== lastSavedHash) {
-                                                                        const confirmed = window.confirm("You have unsaved changes to your current game board. Are you sure you want to load another game? Your current changes will be lost.");
-                                                                        if (!confirmed) return;
-                                                                    }
-
-                                                                    loadGame(game);
-                                                                    setSaveName(game.name);
-                                                                    showFeedback(`Loaded "${game.name}"`);
                                                                 }}
                                                             >
                                                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-archive-restore"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h2" /><path d="M20 8v11a2 2 0 0 1-2 2h-2" /><path d="m9 15 3-3 3 3" /><path d="M12 12v9" /></svg>
@@ -1058,6 +1055,23 @@ export function EditPanel() {
                     </section>
                 </div>
             </div>
+
+            <ConfirmDialog
+                open={pendingConfirm !== null}
+                onOpenChange={(open) => {
+                    if (!open) setPendingConfirm(null);
+                }}
+                title={t(language, 'loadGame')}
+                description={t(language, 'unsavedChangesWarning')}
+                confirmLabel={t(language, 'confirm')}
+                cancelLabel={t(language, 'cancel')}
+                destructive
+                onConfirm={() => {
+                    const action = pendingConfirm;
+                    setPendingConfirm(null);
+                    action?.();
+                }}
+            />
         </>
     );
 }
