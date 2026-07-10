@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "tauri": "tauri",
-    "tauri:dev": "CARGO_TARGET_DIR=src-tauri/target tauri dev",
-    "tauri:build": "CARGO_TARGET_DIR=src-tauri/target tauri build"
+    "tauri:dev": "CARGO_TARGET_DIR=\"$PWD/src-tauri/target\" tauri dev",
+    "tauri:build": "CARGO_TARGET_DIR=\"$PWD/src-tauri/target\" tauri build"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
