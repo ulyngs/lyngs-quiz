@@ -7,7 +7,7 @@ import { saveImage, generateImageKey } from '@/lib/image-store';
 
 export type GamePhase = 'intro' | 'play' | 'final-wager' | 'final-question' | 'final-scoring';
 
-export type QuestionType = 'text' | 'image' | 'phrase';
+export type QuestionType = 'text' | 'image' | 'phrase' | 'sound';
 export type RevealDirection = 'bottom-to-top' | 'top-to-bottom' | 'left-to-right' | 'right-to-left';
 
 export interface Question {
@@ -19,6 +19,7 @@ export interface Question {
   dailyDouble?: boolean;
   questionType?: QuestionType;
   imageUrl?: string;
+  soundUrl?: string;
   gradualReveal?: boolean;
   revealDirection?: RevealDirection;
   progressiveClues?: boolean;
@@ -467,7 +468,13 @@ export const useGameStore = create<GameState>()(
                 if (q.imageUrl && q.imageUrl.startsWith('data:')) {
                   const key = generateImageKey();
                   await saveImage(key, q.imageUrl);
-                  cat.questions[qi] = { ...q, imageUrl: key };
+                  cat.questions[qi] = { ...cat.questions[qi], imageUrl: key };
+                  needsUpdate = true;
+                }
+                if (q.soundUrl && q.soundUrl.startsWith('data:')) {
+                  const key = generateImageKey();
+                  await saveImage(key, q.soundUrl);
+                  cat.questions[qi] = { ...cat.questions[qi], soundUrl: key };
                   needsUpdate = true;
                 }
               }

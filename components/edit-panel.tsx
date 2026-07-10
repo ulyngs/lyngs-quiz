@@ -17,6 +17,23 @@ import { fileToDataUrl } from "@/lib/image-convert";
 import { Plus, Trash2 } from "lucide-react";
 
 /** Small subcomponent so we can use the useResolvedImageUrl hook inside a .map() */
+function SoundPreview({ soundUrl, onRemove }: { soundUrl: string; onRemove: () => void }) {
+    const resolvedUrl = useResolvedImageUrl(soundUrl);
+    if (!resolvedUrl) return null;
+    return (
+        <div className="relative flex items-center gap-2 pr-6">
+            <audio src={resolvedUrl} controls className="w-full h-9" />
+            <button
+                onClick={onRemove}
+                className="absolute top-1/2 -translate-y-1/2 right-0 bg-destructive text-destructive-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-destructive/80 transition-colors"
+            >
+                ×
+            </button>
+        </div>
+    );
+}
+
+/** Small subcomponent so we can use the useResolvedImageUrl hook inside a .map() */
 function ImagePreview({ imageUrl, onRemove }: { imageUrl: string; onRemove: () => void }) {
     const resolvedUrl = useResolvedImageUrl(imageUrl);
     if (!resolvedUrl) return null;
@@ -123,6 +140,12 @@ export function EditPanel() {
                                 q.imageUrl = dataUrl;
                             }
                         }
+                        if (q.soundUrl && isIdbUrl(q.soundUrl)) {
+                            const dataUrl = await getImage(q.soundUrl);
+                            if (dataUrl) {
+                                q.soundUrl = dataUrl;
+                            }
+                        }
                     }
                 }
             }
@@ -179,6 +202,11 @@ export function EditPanel() {
                                 const key = generateImageKey();
                                 await saveImage(key, q.imageUrl);
                                 q.imageUrl = key;
+                            }
+                            if (q.soundUrl && q.soundUrl.startsWith('data:')) {
+                                const key = generateImageKey();
+                                await saveImage(key, q.soundUrl);
+                                q.soundUrl = key;
                             }
                         }
                     }
@@ -618,7 +646,7 @@ export function EditPanel() {
                                                         setDragCategoryId(null);
                                                     }}
                                                 >
-                                                    <div className="flex items-center justify-between mb-2">
+                                                    <div className="space-y-2 mb-2">
                                                         <div className="flex items-center gap-2">
                                                             <div
                                                                 className="cursor-grab active:cursor-grabbing text-muted-foreground/50 hover:text-muted-foreground transition-colors select-none"
@@ -628,7 +656,7 @@ export function EditPanel() {
                                                             </div>
                                                             <div className="font-bold text-base text-muted-foreground">{currencySymbol}{q.points}</div>
                                                         </div>
-                                                        <div className="flex items-center gap-2">
+                                                        <div className="flex items-center gap-2 flex-wrap">
                                                             <Label className="text-sm text-muted-foreground">{t(language, 'questionType')}:</Label>
                                                             <div className="flex gap-1">
                                                                 <button
@@ -663,6 +691,17 @@ export function EditPanel() {
                                                                     )}
                                                                 >
                                                                     {t(language, 'phraseQuestion')}
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => updateQuestion(cat.id, q.id, { questionType: 'sound' })}
+                                                                    className={cn(
+                                                                        "px-2 py-1 text-xs rounded transition-colors",
+                                                                        q.questionType === 'sound'
+                                                                            ? "bg-primary text-primary-foreground"
+                                                                            : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                                                    )}
+                                                                >
+                                                                    {t(language, 'soundQuestion')}
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -826,6 +865,96 @@ export function EditPanel() {
                                                                         <option value="bottom-to-top">↑ (bottom to top)</option>
                                                                     </select>
                                                                 )}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    {/* Sound question inputs */}
+                                                    {q.questionType === 'sound' && (
+                                                        <div
+                                                            className={cn(
+                                                                "space-y-2 mb-[-6px] rounded-lg p-2 border-2 border-dashed transition-colors",
+                                                                dragOverQuestionId === q.id
+                                                                    ? "border-primary bg-primary/10"
+                                                                    : q.soundUrl
+                                                                        ? "border-border/50"
+                                                                        : "border-muted-foreground/30"
+                                                            )}
+                                                            onDragOver={(e) => {
+                                                                if (dragFromIndex !== null) return;
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                            }}
+                                                            onDragEnter={(e) => {
+                                                                if (dragFromIndex !== null) return;
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                                setDragOverQuestionId(q.id);
+                                                            }}
+                                                            onDragLeave={(e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                                                                    setDragOverQuestionId(null);
+                                                                }
+                                                            }}
+                                                            onDrop={async (e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                                setDragOverQuestionId(null);
+                                                                const file = e.dataTransfer.files?.[0];
+                                                                if (file && file.type.startsWith('audio/')) {
+                                                                    try {
+                                                                        const dataUrl = await fileToDataUrl(file);
+                                                                        const key = generateImageKey();
+                                                                        await saveImage(key, dataUrl);
+                                                                        updateQuestion(cat.id, q.id, { soundUrl: key });
+                                                                    } catch (err) {
+                                                                        console.error('[SoundUpload] Failed to process audio:', err);
+                                                                    }
+                                                                }
+                                                            }}
+                                                        >
+                                                            {/* Sound preview */}
+                                                            {q.soundUrl && (
+                                                                <SoundPreview
+                                                                    soundUrl={q.soundUrl}
+                                                                    onRemove={() => {
+                                                                        if (isIdbUrl(q.soundUrl)) {
+                                                                            deleteImage(q.soundUrl!);
+                                                                        }
+                                                                        updateQuestion(cat.id, q.id, { soundUrl: '' });
+                                                                    }}
+                                                                />
+                                                            )}
+                                                            {/* Drop hint + upload button */}
+                                                            <div className="flex flex-col items-center gap-1 py-1">
+                                                                <p className="text-xs text-muted-foreground">{t(language, 'dropSoundHere')}</p>
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    className="text-sm!"
+                                                                    onClick={() => {
+                                                                        const input = document.createElement('input');
+                                                                        input.type = 'file';
+                                                                        input.accept = 'audio/*';
+                                                                        input.onchange = async (e) => {
+                                                                            const file = (e.target as HTMLInputElement).files?.[0];
+                                                                            if (!file) return;
+                                                                            try {
+                                                                                const dataUrl = await fileToDataUrl(file);
+                                                                                const key = generateImageKey();
+                                                                                await saveImage(key, dataUrl);
+                                                                                updateQuestion(cat.id, q.id, { soundUrl: key });
+                                                                            } catch (err) {
+                                                                                console.error('[SoundUpload] Failed to process audio:', err);
+                                                                            }
+                                                                        };
+                                                                        input.click();
+                                                                    }}
+                                                                >
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
+                                                                    {t(language, 'uploadSound')}
+                                                                </Button>
                                                             </div>
                                                         </div>
                                                     )}

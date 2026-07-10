@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/translations";
-import { Image } from "lucide-react";
+import { Image, Play, RotateCcw, Volume2 } from "lucide-react";
 import { useResolvedImageUrl } from "@/hooks/use-resolved-image-url";
 
 export function QuestionModal() {
@@ -19,6 +19,9 @@ export function QuestionModal() {
     const [cluesRevealed, setCluesRevealed] = useState(1);
     const [showPhraseGame, setShowPhraseGame] = useState(false);
     const [revealedWords, setRevealedWords] = useState<Set<number>>(new Set());
+    const [showSoundReveal, setShowSoundReveal] = useState(false);
+    const [isHoldingPlay, setIsHoldingPlay] = useState(false);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
 
     // Derive question data
     const category = categories.find(c => c.id === currentQuestion?.categoryId);
@@ -27,7 +30,9 @@ export function QuestionModal() {
     const isImageQuestion = question?.questionType === 'image' && question?.imageUrl;
     const isProgressiveClues = question?.progressiveClues && question?.clues && question.clues.length > 0;
     const isPhraseQuestion = question?.questionType === 'phrase' && question?.phraseWords && question.phraseWords.length > 0;
+    const isSoundQuestion = question?.questionType === 'sound' && question?.soundUrl;
     const resolvedImageUrl = useResolvedImageUrl(question?.imageUrl);
+    const resolvedSoundUrl = useResolvedImageUrl(question?.soundUrl);
 
     // Track history states we've pushed
     const historyStackRef = useRef<string[]>([]);
@@ -42,6 +47,8 @@ export function QuestionModal() {
             setCluesRevealed(1);
             setShowPhraseGame(false);
             setRevealedWords(new Set());
+            setShowSoundReveal(false);
+            setIsHoldingPlay(false);
 
             // Push history state when question opens
             window.history.pushState({ modal: 'question' }, '', window.location.href);
@@ -76,13 +83,21 @@ export function QuestionModal() {
         }
     }, [showPhraseGame]);
 
+    // Push history when entering sound reveal mode
+    useEffect(() => {
+        if (showSoundReveal && historyStackRef.current.length === 1) {
+            window.history.pushState({ modal: 'soundReveal' }, '', window.location.href);
+            historyStackRef.current.push('soundReveal');
+        }
+    }, [showSoundReveal]);
+
     // Push history when showing answer (in image, clue, or phrase mode)
     useEffect(() => {
-        if (showAnswer && (showImageReveal || showClueReveal || showPhraseGame) && historyStackRef.current.length === 2) {
+        if (showAnswer && (showImageReveal || showClueReveal || showPhraseGame || showSoundReveal) && historyStackRef.current.length === 2) {
             window.history.pushState({ modal: 'answer' }, '', window.location.href);
             historyStackRef.current.push('answer');
         }
-    }, [showAnswer, showImageReveal, showClueReveal, showPhraseGame]);
+    }, [showAnswer, showImageReveal, showClueReveal, showPhraseGame, showSoundReveal]);
 
     // Handle browser back button
     useEffect(() => {
@@ -108,6 +123,10 @@ export function QuestionModal() {
             } else if (currentState === 'phraseGame') {
                 // Go back from phrase game to question
                 setShowPhraseGame(false);
+                historyStackRef.current.pop();
+            } else if (currentState === 'soundReveal') {
+                // Go back from sound reveal to question
+                setShowSoundReveal(false);
                 historyStackRef.current.pop();
             } else if (currentState === 'question') {
                 // Close the question modal
@@ -320,13 +339,16 @@ export function QuestionModal() {
                         {!showAnswer ? (
                             <>
                                 {/* Word boxes */}
-                                <div className="flex gap-4 w-full px-8">
+                                <div
+                                    className="grid gap-4 w-full px-8"
+                                    style={{ gridTemplateColumns: `repeat(${words.length}, minmax(0, 1fr))` }}
+                                >
                                     {words.map((word, i) => (
                                         <button
                                             key={i}
                                             onClick={() => toggleWord(i)}
                                             className={cn(
-                                                "relative flex-1 aspect-square rounded-xl font-display text-center transition-all duration-300 cursor-pointer select-none flex items-center justify-center",
+                                                "relative min-w-0 aspect-square rounded-xl font-display text-center transition-all duration-300 cursor-pointer select-none flex items-center justify-center",
                                                 "border-2 hover:scale-105 active:scale-95",
                                                 revealedWords.has(i)
                                                     ? "bg-primary/20 border-primary text-foreground"
@@ -334,11 +356,17 @@ export function QuestionModal() {
                                             )}
                                         >
                                             {revealedWords.has(i) ? (
-                                                <span className="text-4xl md:text-5xl font-bold px-2 break-words animate-in fade-in duration-300">
+                                                <span className={cn(
+                                                    "font-bold px-2 break-words animate-in fade-in duration-300 max-w-full",
+                                                    words.length > 5 ? "text-2xl md:text-4xl" : "text-4xl md:text-5xl"
+                                                )}>
                                                     {word}
                                                 </span>
                                             ) : (
-                                                <span className="text-5xl md:text-6xl font-bold">
+                                                <span className={cn(
+                                                    "font-bold",
+                                                    words.length > 5 ? "text-4xl md:text-5xl" : "text-5xl md:text-6xl"
+                                                )}>
                                                     {i + 1}
                                                 </span>
                                             )}
@@ -376,6 +404,115 @@ export function QuestionModal() {
                                 </div>
                             </div>
                         ) : (
+                            <>
+                                {teamScoringGrid}
+                                {footerButtons(() => setShowAnswer(false))}
+                            </>
+                        )}
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        );
+    }
+
+    // Sound reveal view
+    if (showSoundReveal && isSoundQuestion) {
+        const startHoldPlay = (e: React.PointerEvent<HTMLButtonElement>) => {
+            // Capture the pointer so we still get pointerup even if it moves off the button
+            e.currentTarget.setPointerCapture(e.pointerId);
+            audioRef.current?.play().catch((err) => console.error('Audio playback failed:', err));
+            setIsHoldingPlay(true);
+        };
+        const stopHoldPlay = () => {
+            audioRef.current?.pause();
+            setIsHoldingPlay(false);
+        };
+        const restartSound = () => {
+            if (audioRef.current) {
+                audioRef.current.pause();
+                audioRef.current.currentTime = 0;
+            }
+            setIsHoldingPlay(false);
+        };
+
+        return (
+            <Dialog open={!!currentQuestion} onOpenChange={(open) => !open && handleClose()}>
+                <DialogContent className="w-screen! h-screen! max-w-none! max-h-none! rounded-none! flex flex-col bg-card border-border border-2 text-foreground">
+                    <DialogHeader>
+                        <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px] text-center">
+                            {category.title} - {currencySymbol}{question.points}
+                        </DialogTitle>
+                    </DialogHeader>
+
+                    <div className="flex-1 flex flex-col items-center justify-center w-full py-4 gap-6">
+                        {!showAnswer ? (
+                            <>
+                                <audio
+                                    ref={audioRef}
+                                    src={resolvedSoundUrl}
+                                    preload="auto"
+                                    onEnded={() => setIsHoldingPlay(false)}
+                                />
+                                {resolvedSoundUrl ? (
+                                    <>
+                                        <button
+                                            onPointerDown={startHoldPlay}
+                                            onPointerUp={stopHoldPlay}
+                                            onPointerCancel={stopHoldPlay}
+                                            onContextMenu={(e) => e.preventDefault()}
+                                            className={cn(
+                                                "size-56 md:size-72 rounded-full flex items-center justify-center transition-all duration-150 select-none touch-none cursor-pointer",
+                                                "border-4 shadow-2xl",
+                                                isHoldingPlay
+                                                    ? "bg-primary border-primary-foreground/40 scale-95 shadow-primary/40"
+                                                    : "bg-primary/90 border-primary-foreground/20 hover:bg-primary hover:scale-105"
+                                            )}
+                                        >
+                                            {isHoldingPlay ? (
+                                                <Volume2 className="size-24 md:size-32 text-primary-foreground animate-pulse" />
+                                            ) : (
+                                                <Play className="size-24 md:size-32 text-primary-foreground ml-4" />
+                                            )}
+                                        </button>
+                                        <div className="text-2xl md:text-3xl font-display text-muted-foreground">
+                                            {t(language, 'holdToPlay')}
+                                        </div>
+                                        <Button
+                                            variant="ghost"
+                                            onClick={restartSound}
+                                            className="text-muted-foreground"
+                                        >
+                                            <RotateCcw className="size-4 mr-1" />
+                                            {t(language, 'restartSound')}
+                                        </Button>
+                                    </>
+                                ) : (
+                                    <div className="text-muted-foreground text-lg animate-pulse">Loading sound...</div>
+                                )}
+
+                                {/* Reveal Answer button row */}
+                                <div className="w-full flex items-center px-4 pb-4">
+                                    <div className="flex-1" />
+                                    <div className="flex-1 flex justify-end">
+                                        <Button
+                                            onClick={() => setShowAnswer(true)}
+                                            className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4 shrink-0"
+                                        >
+                                            {t(language, 'revealAnswer')}
+                                        </Button>
+                                    </div>
+                                </div>
+                            </>
+                        ) : (
+                            /* Answer section - replaces the play button */
+                            <div className="text-6xl md:text-8xl font-bold font-display text-center leading-tight shadow-black drop-shadow-md">
+                                {question.answer}
+                            </div>
+                        )}
+                    </div>
+
+                    <DialogFooter className="w-full flex-col! gap-4 mt-auto pb-4">
+                        {showAnswer && (
                             <>
                                 {teamScoringGrid}
                                 {footerButtons(() => setShowAnswer(false))}
@@ -542,6 +679,13 @@ export function QuestionModal() {
                                         className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-8 py-6"
                                     >
                                         <Image className="w-6 h-6 mr-2" /> {t(language, 'goToImage')}
+                                    </Button>
+                                ) : isSoundQuestion ? (
+                                    <Button
+                                        onClick={() => setShowSoundReveal(true)}
+                                        className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-8 py-6"
+                                    >
+                                        <Volume2 className="w-6 h-6 mr-2" /> {t(language, 'goToSound')}
                                     </Button>
                                 ) : (
                                     <Button onClick={() => setShowAnswer(true)} className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4">
