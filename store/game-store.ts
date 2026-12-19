@@ -7,7 +7,7 @@ import { saveImage, generateImageKey } from '@/lib/image-store';
 
 export type GamePhase = 'intro' | 'play' | 'final-wager' | 'final-question' | 'final-scoring';
 
-export type QuestionType = 'text' | 'image' | 'phrase' | 'sound';
+export type QuestionType = 'text' | 'image' | 'phrase' | 'sound' | 'lyrics';
 export type RevealDirection = 'bottom-to-top' | 'top-to-bottom' | 'left-to-right' | 'right-to-left';
 
 export interface Question {
@@ -26,6 +26,10 @@ export interface Question {
   clues?: string[];
   phraseWordCount?: number;
   phraseWords?: string[];
+  /** Custom intro shown before a phrase question starts; falls back to the default text */
+  phraseIntro?: string;
+  /** Song lyrics, one line per row, revealed line by line */
+  lyrics?: string;
 }
 
 export interface Category {
@@ -50,6 +54,38 @@ export interface GameConfig {
   finalQuestion: string;
   finalAnswer: string;
   savedAt?: number;
+}
+
+type BoardContent = Pick<GameConfig, 'categories' | 'currencySymbol' | 'finalCategory' | 'finalQuestion' | 'finalAnswer'>;
+
+/** Fingerprint of the board content, used to detect unsaved changes. */
+export function boardHash(s: BoardContent): string {
+  return JSON.stringify({
+    categories: s.categories,
+    currencySymbol: s.currencySymbol,
+    finalCategory: s.finalCategory,
+    finalQuestion: s.finalQuestion,
+    finalAnswer: s.finalAnswer,
+  });
+}
+
+function questionHasContent(q: Question): boolean {
+  return !!(
+    q.question?.trim() || q.answer?.trim() || q.imageUrl || q.soundUrl ||
+    q.clues?.some(c => c?.trim()) || q.phraseWords?.some(w => w?.trim()) || q.phraseIntro?.trim() || q.lyrics?.trim()
+  );
+}
+
+/**
+ * True when the current board would be lost by replacing it. A game that has
+ * never been saved counts as unsaved as soon as anything has been typed into it.
+ */
+export function hasUnsavedChanges(s: BoardContent & { lastSavedHash: string }): boolean {
+  if (s.lastSavedHash) return boardHash(s) !== s.lastSavedHash;
+  return (
+    s.categories.some(c => c.title?.trim() || c.questions.some(questionHasContent)) ||
+    !!(s.finalCategory?.trim() || s.finalQuestion?.trim() || s.finalAnswer?.trim())
+  );
 }
 
 interface GameState {

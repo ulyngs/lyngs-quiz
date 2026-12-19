@@ -7,7 +7,7 @@ import { QuestionModal } from "@/components/question-modal";
 import { EditPanel } from "@/components/edit-panel";
 import { FinalRound } from "@/components/final-round";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { useGameStore } from "@/store/game-store";
+import { useGameStore, hasUnsavedChanges } from "@/store/game-store";
 import { Button } from "@/components/ui/button";
 import { Trophy, Edit2, Settings2, RotateCcw, ArrowLeft, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -36,6 +36,15 @@ export default function Home() {
   const [mounted, setMounted] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showGameMenu, setShowGameMenu] = useState(false);
+  // Action waiting for the user to confirm discarding unsaved changes
+  const [pendingDiscard, setPendingDiscard] = useState<{ action: () => void; message: string } | null>(null);
+  const confirmDiscard = (action: () => void, message: string) => {
+    if (hasUnsavedChanges(useGameStore.getState())) {
+      setPendingDiscard({ action, message });
+    } else {
+      action();
+    }
+  };
   const gameMenuRef = useRef<HTMLDivElement>(null);
   useEffect(() => setMounted(true), []);
 
@@ -136,7 +145,7 @@ export default function Home() {
                 <Button
                   size="lg"
                   className="h-16 w-full min-w-0 px-10 text-2xl bg-secondary text-secondary-foreground hover:scale-105 transition-transform hover:bg-secondary/80 rounded-xl font-display tracking-wider border border-border"
-                  onClick={() => { createNewGame(); setEditMode(true); }}
+                  onClick={() => confirmDiscard(() => { createNewGame(); setEditMode(true); }, t(language, 'unsavedChangesNewGameWarning'))}
                 >
                   {t(language, 'createGame')}
                 </Button>
@@ -184,9 +193,16 @@ export default function Home() {
                               : "text-card-foreground hover:bg-muted"
                           )}
                           onClick={() => {
-                            loadGame(game);
-                            setEditMode(false);
                             setShowGameMenu(false);
+                            if (game.name === gameTitle) {
+                              loadGame(game);
+                              setEditMode(false);
+                              return;
+                            }
+                            confirmDiscard(() => {
+                              loadGame(game);
+                              setEditMode(false);
+                            }, t(language, 'unsavedChangesWarning'));
                           }}
                         >
                           {game.name}
@@ -324,6 +340,21 @@ export default function Home() {
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={pendingDiscard !== null}
+        onOpenChange={(open) => { if (!open) setPendingDiscard(null); }}
+        title={t(language, 'unsavedChangesTitle')}
+        description={pendingDiscard?.message ?? ''}
+        confirmLabel={t(language, 'discardChanges')}
+        cancelLabel={t(language, 'cancel')}
+        destructive
+        onConfirm={() => {
+          const action = pendingDiscard?.action;
+          setPendingDiscard(null);
+          action?.();
+        }}
+      />
 
       <ConfirmDialog
         open={showResetConfirm}

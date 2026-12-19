@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/translations";
-import { Image, Play, RotateCcw, Volume2 } from "lucide-react";
+import { Image, Music, Play, RotateCcw, Volume2 } from "lucide-react";
 import { useResolvedImageUrl } from "@/hooks/use-resolved-image-url";
 
 export function QuestionModal() {
@@ -22,6 +22,9 @@ export function QuestionModal() {
     const [showSoundReveal, setShowSoundReveal] = useState(false);
     const [isHoldingPlay, setIsHoldingPlay] = useState(false);
     const audioRef = useRef<HTMLAudioElement | null>(null);
+    const [showLyrics, setShowLyrics] = useState(false);
+    const [linesRevealed, setLinesRevealed] = useState(0);
+    const latestLineRef = useRef<HTMLDivElement | null>(null);
 
     // Derive question data
     const category = categories.find(c => c.id === currentQuestion?.categoryId);
@@ -31,6 +34,10 @@ export function QuestionModal() {
     const isProgressiveClues = question?.progressiveClues && question?.clues && question.clues.length > 0;
     const isPhraseQuestion = question?.questionType === 'phrase' && question?.phraseWords && question.phraseWords.length > 0;
     const isSoundQuestion = question?.questionType === 'sound' && question?.soundUrl;
+    const lyricLines = question?.questionType === 'lyrics'
+        ? (question.lyrics ?? '').split('\n').map(l => l.trim()).filter(Boolean)
+        : [];
+    const isLyricsQuestion = lyricLines.length > 0;
     const resolvedImageUrl = useResolvedImageUrl(question?.imageUrl);
     const resolvedSoundUrl = useResolvedImageUrl(question?.soundUrl);
 
@@ -49,6 +56,8 @@ export function QuestionModal() {
             setRevealedWords(new Set());
             setShowSoundReveal(false);
             setIsHoldingPlay(false);
+            setShowLyrics(false);
+            setLinesRevealed(0);
 
             // Push history state when question opens
             window.history.pushState({ modal: 'question' }, '', window.location.href);
@@ -91,13 +100,59 @@ export function QuestionModal() {
         }
     }, [showSoundReveal]);
 
-    // Push history when showing answer (in image, clue, or phrase mode)
+    // Push history when entering lyrics mode
     useEffect(() => {
-        if (showAnswer && (showImageReveal || showClueReveal || showPhraseGame || showSoundReveal) && historyStackRef.current.length === 2) {
+        if (showLyrics && historyStackRef.current.length === 1) {
+            window.history.pushState({ modal: 'lyrics' }, '', window.location.href);
+            historyStackRef.current.push('lyrics');
+        }
+    }, [showLyrics]);
+
+    // Keep the newest lyric line in view as lines are revealed
+    useEffect(() => {
+        if (showLyrics && !showAnswer) {
+            latestLineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }, [showLyrics, showAnswer, linesRevealed]);
+
+    // Keyboard control for lyrics: Space/→/↓ next line, ←/↑ hide last line
+    useEffect(() => {
+        if (!showLyrics || showAnswer) return;
+        const total = lyricLines.length;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
+            if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                setLinesRevealed(n => Math.min(n + 1, total));
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                setLinesRevealed(n => Math.max(n - 1, 0));
+            }
+        };
+        // A focused button (e.g. the dialog's close button) activates on Space keyup,
+        // so swallow that too or Space would close the question.
+        const onKeyUp = (e: KeyboardEvent) => {
+            if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
+            if (e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        };
+        window.addEventListener('keydown', onKey, true);
+        window.addEventListener('keyup', onKeyUp, true);
+        return () => {
+            window.removeEventListener('keydown', onKey, true);
+            window.removeEventListener('keyup', onKeyUp, true);
+        };
+    }, [showLyrics, showAnswer, lyricLines.length]);
+
+    // Push history when showing answer (in image, clue, phrase, sound or lyrics mode)
+    useEffect(() => {
+        if (showAnswer && (showImageReveal || showClueReveal || showPhraseGame || showSoundReveal || showLyrics) && historyStackRef.current.length === 2) {
             window.history.pushState({ modal: 'answer' }, '', window.location.href);
             historyStackRef.current.push('answer');
         }
-    }, [showAnswer, showImageReveal, showClueReveal, showPhraseGame, showSoundReveal]);
+    }, [showAnswer, showImageReveal, showClueReveal, showPhraseGame, showSoundReveal, showLyrics]);
 
     // Handle browser back button
     useEffect(() => {
@@ -127,6 +182,10 @@ export function QuestionModal() {
             } else if (currentState === 'soundReveal') {
                 // Go back from sound reveal to question
                 setShowSoundReveal(false);
+                historyStackRef.current.pop();
+            } else if (currentState === 'lyrics') {
+                // Go back from lyrics to question
+                setShowLyrics(false);
                 historyStackRef.current.pop();
             } else if (currentState === 'question') {
                 // Close the question modal
@@ -288,6 +347,114 @@ export function QuestionModal() {
                                         className="font-bold text-lg px-6 py-4"
                                     >
                                         {t(language, 'revealNextClue')}
+                                    </Button>
+                                )}
+                                <div className="flex-1 flex justify-end">
+                                    <Button
+                                        onClick={() => setShowAnswer(true)}
+                                        className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4 shrink-0"
+                                    >
+                                        {t(language, 'revealAnswer')}
+                                    </Button>
+                                </div>
+                            </div>
+                        ) : (
+                            <>
+                                {teamScoringGrid}
+                                {footerButtons(() => setShowAnswer(false))}
+                            </>
+                        )}
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        );
+    }
+
+    // Lyrics view: lines revealed one at a time, older lines fade into the background
+    if (showLyrics && isLyricsQuestion) {
+        const total = lyricLines.length;
+        return (
+            <Dialog open={!!currentQuestion} onOpenChange={(open) => !open && handleClose()}>
+                <DialogContent className="w-screen! h-screen! max-w-none! max-h-none! rounded-none! flex flex-col bg-card border-border border-2 text-foreground">
+                    <DialogHeader>
+                        <DialogTitle className="text-2xl text-primary font-display uppercase tracking-widest mb-[-15px] text-center">
+                            {category.title} - {currencySymbol}{question.points}
+                        </DialogTitle>
+                    </DialogHeader>
+
+                    {!showAnswer ? (
+                        <div
+                            className="relative flex-1 min-h-0 overflow-y-auto w-full"
+                            style={{
+                                maskImage: 'linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%)',
+                                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%)',
+                            }}
+                        >
+                            <div className="flex flex-col items-center gap-5 px-8 md:px-16 py-[40vh]">
+                                {lyricLines.slice(0, linesRevealed).map((line, i) => {
+                                    const distance = linesRevealed - 1 - i;
+                                    const isLatest = distance === 0;
+                                    return (
+                                        <div
+                                            key={i}
+                                            ref={isLatest ? latestLineRef : undefined}
+                                            className={cn(
+                                                "font-display text-center leading-tight transition-all duration-500 max-w-6xl",
+                                                isLatest
+                                                    ? "text-5xl md:text-7xl font-bold text-primary animate-in fade-in slide-in-from-bottom-4"
+                                                    : "text-3xl md:text-4xl text-foreground"
+                                            )}
+                                            style={isLatest ? undefined : { opacity: Math.max(0.12, 0.6 - (distance - 1) * 0.12) }}
+                                        >
+                                            {line}
+                                        </div>
+                                    );
+                                })}
+                                {/* Placeholder for the line the next team has to sing */}
+                                {linesRevealed < total && (
+                                    <div
+                                        ref={linesRevealed === 0 ? latestLineRef : undefined}
+                                        className="flex items-center gap-4 text-5xl md:text-6xl text-primary/40 animate-pulse"
+                                    >
+                                        <Music className="size-12 md:size-14" />
+                                        <span className="font-display">. . .</span>
+                                        <Music className="size-12 md:size-14" />
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="flex-1 flex items-center justify-center">
+                            <div className="text-6xl md:text-8xl font-bold font-display text-center leading-tight shadow-black drop-shadow-md">
+                                {question.answer}
+                            </div>
+                        </div>
+                    )}
+
+                    <DialogFooter className="w-full flex-col! gap-4 mt-auto pb-4">
+                        {!showAnswer ? (
+                            <div className="w-full flex items-center px-4">
+                                <div className="flex-1 flex items-center gap-4">
+                                    {linesRevealed === 0 ? (
+                                        <Button onClick={() => setShowLyrics(false)} variant="ghost" className="font-bold text-lg px-6 py-4">
+                                            {t(language, 'back')}
+                                        </Button>
+                                    ) : (
+                                        <Button onClick={() => setLinesRevealed(n => Math.max(n - 1, 0))} variant="ghost" className="font-bold text-lg px-6 py-4">
+                                            {t(language, 'hideLine')}
+                                        </Button>
+                                    )}
+                                    <span className="text-muted-foreground font-display text-lg tabular-nums">
+                                        {t(language, 'lyricsLine')} {linesRevealed} / {total}
+                                    </span>
+                                </div>
+                                {linesRevealed < total && (
+                                    <Button
+                                        onClick={() => setLinesRevealed(n => Math.min(n + 1, total))}
+                                        variant="outline"
+                                        className="font-bold text-lg px-6 py-4"
+                                    >
+                                        {t(language, 'revealNextLine')}
                                     </Button>
                                 )}
                                 <div className="flex-1 flex justify-end">
@@ -640,8 +807,10 @@ export function QuestionModal() {
                         </div>
                     )}
                     {!showAnswer && isPhraseQuestion && (
-                        <div className="text-4xl md:text-5xl font-display text-center leading-relaxed max-w-5xl px-8">
-                            {t(language, 'phraseIntro1')}<br />{t(language, 'phraseIntro2')}
+                        <div className="text-4xl md:text-5xl font-display text-center leading-relaxed max-w-5xl px-8 whitespace-pre-line">
+                            {question.phraseIntro?.trim()
+                                ? question.phraseIntro.trim()
+                                : <>{t(language, 'phraseIntro1')}<br />{t(language, 'phraseIntro2')}</>}
                             <br />
                             <span className="text-primary font-bold">
                                 ({currencySymbol}500)
@@ -659,6 +828,15 @@ export function QuestionModal() {
                                     className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4"
                                 >
                                     {t(language, 'showFirstClue')}
+                                </Button>
+                            </div>
+                        ) : isLyricsQuestion ? (
+                            <div className="w-full flex justify-center px-4">
+                                <Button
+                                    onClick={() => setShowLyrics(true)}
+                                    className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xl px-8 py-6"
+                                >
+                                    <Music className="w-6 h-6 mr-2" /> {t(language, 'startLyrics')}
                                 </Button>
                             </div>
                         ) : isPhraseQuestion ? (

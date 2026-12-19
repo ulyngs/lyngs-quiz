@@ -1,6 +1,6 @@
 "use client";
 
-import { useGameStore } from "@/store/game-store";
+import { useGameStore, hasUnsavedChanges } from "@/store/game-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -106,19 +106,8 @@ export function EditPanel() {
     const [dragCatFromIndex, setDragCatFromIndex] = useState<number | null>(null);
     const [pendingConfirm, setPendingConfirm] = useState<(() => void) | null>(null);
 
-    const hasUnsavedChanges = () => {
-        const currentHash = JSON.stringify({
-            categories,
-            currencySymbol,
-            finalCategory,
-            finalQuestion,
-            finalAnswer,
-        });
-        return !!(lastSavedHash && currentHash !== lastSavedHash);
-    };
-
     const confirmIfUnsaved = (action: () => void) => {
-        if (hasUnsavedChanges()) {
+        if (hasUnsavedChanges({ categories, currencySymbol, finalCategory, finalQuestion, finalAnswer, lastSavedHash })) {
             setPendingConfirm(() => action);
             return;
         }
@@ -700,6 +689,17 @@ export function EditPanel() {
                                                                 >
                                                                     {t(language, 'soundQuestion')}
                                                                 </button>
+                                                                <button
+                                                                    onClick={() => updateQuestion(cat.id, q.id, { questionType: 'lyrics', progressiveClues: false })}
+                                                                    className={cn(
+                                                                        "px-2 py-1 text-xs rounded transition-colors",
+                                                                        q.questionType === 'lyrics'
+                                                                            ? "bg-primary text-primary-foreground"
+                                                                            : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                                                    )}
+                                                                >
+                                                                    {t(language, 'lyricsQuestion')}
+                                                                </button>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -955,9 +955,33 @@ export function EditPanel() {
                                                             </div>
                                                         </div>
                                                     )}
+                                                    {/* Lyrics question input */}
+                                                    {q.questionType === 'lyrics' && (
+                                                        <div className="space-y-1 mb-[-6px] rounded-lg p-2 border border-border/50 bg-muted/10">
+                                                            <Label className="text-sm text-muted-foreground">
+                                                                {t(language, 'lyricsLabel')}
+                                                                {q.lyrics?.trim() ? ` · ${q.lyrics.split('\n').filter(l => l.trim()).length}` : ''}
+                                                            </Label>
+                                                            <Textarea
+                                                                value={q.lyrics || ''}
+                                                                onChange={(e) => updateQuestion(cat.id, q.id, { lyrics: e.target.value })}
+                                                                placeholder={t(language, 'lyricsPlaceholder')}
+                                                                className="min-h-[200px] text-base! leading-snug"
+                                                            />
+                                                        </div>
+                                                    )}
                                                     {/* Phrase question inputs */}
                                                     {q.questionType === 'phrase' && (
                                                         <div className="space-y-2 mb-[-6px] rounded-lg p-2 border border-border/50 bg-muted/10">
+                                                            <div className="space-y-0.5">
+                                                                <Label className="text-sm text-muted-foreground">{t(language, 'phraseIntroLabel')}</Label>
+                                                                <Textarea
+                                                                    value={q.phraseIntro || ''}
+                                                                    onChange={(e) => updateQuestion(cat.id, q.id, { phraseIntro: e.target.value })}
+                                                                    placeholder={[t(language, 'phraseIntro1'), t(language, 'phraseIntro2')].filter(Boolean).join(' ')}
+                                                                    className="min-h-[30px] text-base!"
+                                                                />
+                                                            </div>
                                                             <div className="flex items-center gap-2">
                                                                 <Label className="text-sm text-muted-foreground">{t(language, 'phraseWordCount')}:</Label>
                                                                 <select
