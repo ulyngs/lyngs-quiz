@@ -121,9 +121,9 @@ export default function Home() {
       "bg-background"
     )}>
       {/* Main Game Area */}
-      <div className="flex-1 overflow-y-auto pb-32">
+      <div className={cn("flex-1 overflow-y-auto", phase === 'intro' ? "flex flex-col pb-44" : "pb-32")}>
         {phase === 'intro' ? (
-          <div className="flex flex-col items-center justify-center h-[60vh] gap-8 px-4">
+          <div className="flex flex-col items-center justify-center flex-1 gap-8 px-4">
             <div className="text-center space-y-3">
               <h2 className="text-5xl md:text-7xl font-display text-primary font-bold tracking-tight drop-shadow-md">
                 {t(language, 'welcomeTo')} {hasActiveGame ? gameTitle : t(language, 'appName')}
@@ -295,7 +295,7 @@ export default function Home() {
             variant="ghost"
             size="icon"
             className={cn(
-              "h-8 w-8 rounded transition-colors",
+              "h-8 w-8 rounded-md transition-colors",
               isScoreEditMode
                 ? "bg-primary text-primary-foreground hover:bg-primary/90"
                 : "text-foreground hover:bg-primary hover:text-primary-foreground"
@@ -313,7 +313,7 @@ export default function Home() {
             variant="ghost"
             size="icon"
             className={cn(
-              "h-8 w-8 rounded transition-colors",
+              "h-8 w-8 rounded-md transition-colors",
               isEditMode
                 ? "bg-primary text-primary-foreground hover:bg-primary/90"
                 : "text-foreground hover:bg-primary hover:text-primary-foreground"
@@ -331,7 +331,7 @@ export default function Home() {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded transition-colors text-foreground bg-transparent hover:bg-primary hover:text-primary-foreground"
+              className="h-8 w-8 rounded-md transition-colors text-foreground bg-transparent hover:bg-primary hover:text-primary-foreground"
               onClick={() => setShowResetConfirm(true)}
               title={t(language, 'resetAll')}
             >

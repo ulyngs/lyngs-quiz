@@ -17,9 +17,9 @@ export function GameBoard() {
                 {categories.map((category) => (
                     <Card
                         key={category.id}
-                        className="h-44 flex items-center justify-center bg-primary text-[#001229] font-display text-xl md:text-3xl font-black text-center p-4 uppercase tracking-wider shadow-lg border-2 border-primary-foreground/20 leading-tight break-words drop-shadow-sm"
+                        className={cn("h-44 flex items-center justify-center bg-primary text-[#001229] font-display font-black", category.title.length > 22 ? "text-lg md:text-2xl" : "text-xl md:text-3xl", " text-center p-4 uppercase tracking-wider shadow-lg border-2 border-primary-foreground/20 leading-tight break-words drop-shadow-sm")}
                     >
-                        {category.title}
+                        {category.title.replace(/\//g, "/\u200B")}
                     </Card>
                 ))}
             </div>

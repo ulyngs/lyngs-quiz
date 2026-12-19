@@ -25,6 +25,7 @@ export function QuestionModal() {
     const [showLyrics, setShowLyrics] = useState(false);
     const [linesRevealed, setLinesRevealed] = useState(0);
     const latestLineRef = useRef<HTMLDivElement | null>(null);
+    const lyricsScrollRef = useRef<HTMLDivElement | null>(null);
 
     // Derive question data
     const category = categories.find(c => c.id === currentQuestion?.categoryId);
@@ -110,9 +111,22 @@ export function QuestionModal() {
 
     // Keep the newest lyric line in view as lines are revealed
     useEffect(() => {
-        if (showLyrics && !showAnswer) {
-            latestLineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+        if (!showLyrics || showAnswer) return;
+        // Glide the newest line to the centre, re-aiming every frame while the
+        // previous line shrinks, so the stack drifts up smoothly instead of jumping.
+        let frame = 0;
+        const start = performance.now();
+        const step = (now: number) => {
+            const box = lyricsScrollRef.current;
+            const el = latestLineRef.current;
+            if (box && el) {
+                const target = el.offsetTop + el.offsetHeight / 2 - box.clientHeight / 2;
+                box.scrollTop += (target - box.scrollTop) * 0.12;
+            }
+            if (now - start < 1100) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(frame);
     }, [showLyrics, showAnswer, linesRevealed]);
 
     // Keyboard control for lyrics: Space/→/↓ next line, ←/↑ hide last line
@@ -384,7 +398,8 @@ export function QuestionModal() {
 
                     {!showAnswer ? (
                         <div
-                            className="relative flex-1 min-h-0 overflow-y-auto w-full"
+                            ref={lyricsScrollRef}
+                            className="relative flex-1 min-h-0 overflow-hidden w-full"
                             style={{
                                 maskImage: 'linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%)',
                                 WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%)',
@@ -399,9 +414,9 @@ export function QuestionModal() {
                                             key={i}
                                             ref={isLatest ? latestLineRef : undefined}
                                             className={cn(
-                                                "font-display text-center leading-tight transition-all duration-500 max-w-6xl",
+                                                "font-display font-bold text-center leading-tight max-w-6xl transition-[font-size,color,opacity] duration-700 ease-out",
                                                 isLatest
-                                                    ? "text-5xl md:text-7xl font-bold text-primary animate-in fade-in slide-in-from-bottom-4"
+                                                    ? "text-5xl md:text-7xl text-primary animate-in fade-in duration-700"
                                                     : "text-3xl md:text-4xl text-foreground"
                                             )}
                                             style={isLatest ? undefined : { opacity: Math.max(0.12, 0.6 - (distance - 1) * 0.12) }}
@@ -451,8 +466,7 @@ export function QuestionModal() {
                                 {linesRevealed < total && (
                                     <Button
                                         onClick={() => setLinesRevealed(n => Math.min(n + 1, total))}
-                                        variant="outline"
-                                        className="font-bold text-lg px-6 py-4"
+                                        className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-8 py-4"
                                     >
                                         {t(language, 'revealNextLine')}
                                     </Button>
@@ -460,7 +474,11 @@ export function QuestionModal() {
                                 <div className="flex-1 flex justify-end">
                                     <Button
                                         onClick={() => setShowAnswer(true)}
-                                        className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-lg px-6 py-4 shrink-0"
+                                        variant={linesRevealed < total ? "outline" : "default"}
+                                        className={cn(
+                                            "font-bold text-lg px-6 py-4 shrink-0",
+                                            linesRevealed >= total && "bg-primary text-primary-foreground hover:bg-primary/90"
+                                        )}
                                     >
                                         {t(language, 'revealAnswer')}
                                     </Button>

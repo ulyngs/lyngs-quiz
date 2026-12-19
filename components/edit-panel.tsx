@@ -45,7 +45,7 @@ function ImagePreview({ imageUrl, onRemove }: { imageUrl: string; onRemove: () =
             <img
                 src={resolvedUrl}
                 alt="Preview"
-                className="max-h-32 max-w-full rounded border border-border object-contain"
+                className="max-h-32 max-w-full rounded-md border border-border object-contain"
             />
             <button
                 onClick={onRemove}
@@ -275,7 +275,7 @@ export function EditPanel() {
                     style={{ left: `calc(100vw - ${width}px)` }}
                     onMouseDown={() => setIsResizing(true)}
                 >
-                    <div className="fixed top-1/2 -translate-y-1/2 h-12 w-1 bg-border rounded hover:bg-primary/80" style={{ left: `calc(100vw - ${width}px + 2px)` }} />
+                    <div className="fixed top-1/2 -translate-y-1/2 h-12 w-1 bg-border rounded-md hover:bg-primary/80" style={{ left: `calc(100vw - ${width}px + 2px)` }} />
                 </div>
 
                 <h2 className="text-2xl font-bold font-display mb-4 text-primary ml-2">Game Editor</h2>
@@ -295,7 +295,7 @@ export function EditPanel() {
                     <section className="bg-muted/30 p-2 rounded-lg border border-border/50">
                         <button
                             onClick={() => toggleSection('save-restore')}
-                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
+                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded-md transition-colors"
                         >
                             <div className="flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-save"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg>
@@ -341,7 +341,7 @@ export function EditPanel() {
 
                                 {feedback && (
                                     <div className={cn(
-                                        "text-sm p-2 rounded text-center animate-in fade-in slide-in-from-top-1 duration-200",
+                                        "text-sm p-2 rounded-md text-center animate-in fade-in slide-in-from-top-1 duration-200",
                                         feedback.type === 'success' ? "bg-green-500/20 text-green-500 border border-green-500/50" : "bg-destructive/20 text-destructive border border-destructive/50"
                                     )}>
                                         {feedback.message}
@@ -355,7 +355,7 @@ export function EditPanel() {
                                             <button
                                                 onClick={() => setSortBy(sortBy === 'date' ? 'name' : 'date')}
                                                 className={cn(
-                                                    "p-1 rounded transition-colors border border-transparent",
+                                                    "p-1 rounded-md transition-colors border border-transparent",
                                                     sortBy === 'name' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted"
                                                 )}
                                                 title={sortBy === 'name' ? "Sorted Alphabetically" : "Sort Alphabetically"}
@@ -367,7 +367,7 @@ export function EditPanel() {
                                             <div
                                                 key={game.name}
                                                 className={cn(
-                                                    "flex items-center justify-between p-2 rounded border text-sm min-h-10 transition-all duration-500",
+                                                    "flex items-center justify-between p-2 rounded-md border text-sm min-h-10 transition-all duration-500",
                                                     recentlySaved === game.name
                                                         ? "bg-green-500/20 border-green-500 shadow-[0_0_10px_rgba(34,197,94,0.3)]"
                                                         : deletingGame === game.name
@@ -491,7 +491,7 @@ export function EditPanel() {
                     <section className="bg-muted/10 p-2 rounded-lg border border-border/30">
                         <button
                             onClick={() => toggleSection('categories')}
-                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
+                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded-md transition-colors"
                         >
                             {t(language, 'categories')}
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['categories'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
@@ -576,7 +576,7 @@ export function EditPanel() {
                     <section className="bg-muted/10 p-2 rounded-lg border border-border/30">
                         <button
                             onClick={() => toggleSection('questions')}
-                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
+                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded-md transition-colors"
                         >
                             {t(language, 'questions')}
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['questions'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
@@ -648,7 +648,7 @@ export function EditPanel() {
                                                                 <button
                                                                     onClick={() => updateQuestion(cat.id, q.id, { questionType: 'text' })}
                                                                     className={cn(
-                                                                        "px-2 py-1 text-xs rounded transition-colors",
+                                                                        "px-2 py-1 text-xs rounded-md transition-colors",
                                                                         (!q.questionType || q.questionType === 'text')
                                                                             ? "bg-primary text-primary-foreground"
                                                                             : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -659,7 +659,7 @@ export function EditPanel() {
                                                                 <button
                                                                     onClick={() => updateQuestion(cat.id, q.id, { questionType: 'image', gradualReveal: true })}
                                                                     className={cn(
-                                                                        "px-2 py-1 text-xs rounded transition-colors",
+                                                                        "px-2 py-1 text-xs rounded-md transition-colors",
                                                                         q.questionType === 'image'
                                                                             ? "bg-primary text-primary-foreground"
                                                                             : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -670,7 +670,7 @@ export function EditPanel() {
                                                                 <button
                                                                     onClick={() => updateQuestion(cat.id, q.id, { questionType: 'phrase', phraseWordCount: q.phraseWordCount || 4, phraseWords: q.phraseWords || Array(q.phraseWordCount || 4).fill('') })}
                                                                     className={cn(
-                                                                        "px-2 py-1 text-xs rounded transition-colors",
+                                                                        "px-2 py-1 text-xs rounded-md transition-colors",
                                                                         q.questionType === 'phrase'
                                                                             ? "bg-primary text-primary-foreground"
                                                                             : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -681,7 +681,7 @@ export function EditPanel() {
                                                                 <button
                                                                     onClick={() => updateQuestion(cat.id, q.id, { questionType: 'sound' })}
                                                                     className={cn(
-                                                                        "px-2 py-1 text-xs rounded transition-colors",
+                                                                        "px-2 py-1 text-xs rounded-md transition-colors",
                                                                         q.questionType === 'sound'
                                                                             ? "bg-primary text-primary-foreground"
                                                                             : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -692,7 +692,7 @@ export function EditPanel() {
                                                                 <button
                                                                     onClick={() => updateQuestion(cat.id, q.id, { questionType: 'lyrics', progressiveClues: false })}
                                                                     className={cn(
-                                                                        "px-2 py-1 text-xs rounded transition-colors",
+                                                                        "px-2 py-1 text-xs rounded-md transition-colors",
                                                                         q.questionType === 'lyrics'
                                                                             ? "bg-primary text-primary-foreground"
                                                                             : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -854,7 +854,7 @@ export function EditPanel() {
                                                                     <select
                                                                         value={q.revealDirection ?? 'left-to-right'}
                                                                         onChange={(e) => updateQuestion(cat.id, q.id, { revealDirection: e.target.value as import('@/store/game-store').RevealDirection })}
-                                                                        className="text-xs bg-background border border-border rounded px-1.5 py-1 text-foreground"
+                                                                        className="text-xs bg-background border border-border rounded-md px-1.5 py-1 text-foreground"
                                                                     >
                                                                         <option value="left-to-right">→ (left to right)</option>
                                                                         <option value="top-to-bottom">↓ (top to bottom)</option>
@@ -992,7 +992,7 @@ export function EditPanel() {
                                                                         const newWords = Array.from({ length: count }, (_, i) => currentWords[i] || '');
                                                                         updateQuestion(cat.id, q.id, { phraseWordCount: count, phraseWords: newWords });
                                                                     }}
-                                                                    className="text-xs bg-background border border-border rounded px-1.5 py-1 text-foreground"
+                                                                    className="text-xs bg-background border border-border rounded-md px-1.5 py-1 text-foreground"
                                                                 >
                                                                     {[2, 3, 4, 5, 6, 7, 8].map(n => (
                                                                         <option key={n} value={n}>{n}</option>
@@ -1037,7 +1037,7 @@ export function EditPanel() {
                     <section className="bg-muted/20 p-2 rounded-lg border border-border/40 pb-4">
                         <button
                             onClick={() => toggleSection('final')}
-                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded transition-colors"
+                            className="w-full h-8 flex items-center justify-between font-bold px-1 hover:bg-accent/50 rounded-md transition-colors"
                         >
                             {t(language, 'finalRound')}
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={cn("transition-transform duration-200", collapsedSections['final'] ? "-rotate-90" : "rotate-0")}><path d="m6 9 6 6 6-6" /></svg>
