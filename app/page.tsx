@@ -9,7 +9,9 @@ import { FinalRound } from "@/components/final-round";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useGameStore, hasUnsavedChanges } from "@/store/game-store";
 import { Button } from "@/components/ui/button";
-import { Trophy, Edit2, Settings2, RotateCcw, ArrowLeft, ChevronDown } from "lucide-react";
+import { Trophy, Edit2, Settings2, RotateCcw, ArrowLeft, ChevronDown, Upload } from "lucide-react";
+import { saveImage, generateImageKey } from "@/lib/image-store";
+import type { GameConfig } from "@/store/game-store";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/translations";
 import { Input } from "@/components/ui/input";
@@ -27,6 +29,7 @@ export default function Home() {
     currentQuestion,
     savedGames,
     loadGame,
+    importGame,
   } = useGameStore();
 
   const hasActiveGame = !!gameTitle;
@@ -46,6 +49,51 @@ export default function Home() {
     }
   };
   const gameMenuRef = useRef<HTMLDivElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const [importError, setImportError] = useState('');
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImportError('');
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      let config: GameConfig;
+      try {
+        config = JSON.parse(event.target?.result as string);
+      } catch {
+        setImportError(t(language, 'importFailed'));
+        return;
+      }
+      if (!config || !Array.isArray(config.categories)) {
+        setImportError(t(language, 'importFailed'));
+        return;
+      }
+      confirmDiscard(async () => {
+        // Move embedded images/sounds into IndexedDB, as the editor's import does
+        for (const cat of config.categories) {
+          for (const q of cat.questions) {
+            if (q.imageUrl?.startsWith('data:')) {
+              const key = generateImageKey();
+              await saveImage(key, q.imageUrl);
+              q.imageUrl = key;
+            }
+            if (q.soundUrl?.startsWith('data:')) {
+              const key = generateImageKey();
+              await saveImage(key, q.soundUrl);
+              q.soundUrl = key;
+            }
+          }
+        }
+        if (!config.name) config.name = file.name.replace(/\.json$/i, '');
+        loadGame(config);
+        importGame(config);
+        setEditMode(false);
+      }, t(language, 'unsavedChangesWarning'));
+    };
+    reader.readAsText(file);
+  };
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
@@ -161,13 +209,11 @@ export default function Home() {
                       "relative h-16 w-full px-10 text-2xl",
                       "bg-secondary text-secondary-foreground hover:scale-105 transition-transform hover:bg-secondary/80",
                       "rounded-xl font-display tracking-wider border border-border",
-                      "focus:outline-none focus:ring-2 focus:ring-primary/40",
-                      sortedSavedGames.length === 0 && "opacity-60 cursor-not-allowed"
+                      "focus:outline-none focus:ring-2 focus:ring-primary/40"
                     )}
-                    disabled={sortedSavedGames.length === 0}
                     onClick={() => setShowGameMenu((open) => !open)}
                   >
-                    {sortedSavedGames.length > 0 ? t(language, 'loadGame') : t(language, 'noSavedGames')}
+                    {t(language, 'loadGame')}
                     <ChevronDown className={cn(
                       "absolute right-5 top-1/2 size-5 -translate-y-1/2 transition-transform",
                       showGameMenu && "rotate-180"
@@ -208,7 +254,29 @@ export default function Home() {
                           {game.name}
                         </button>
                       ))}
+                      {sortedSavedGames.length > 0 && <div className="my-2 border-t border-border" />}
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left font-display text-lg text-primary transition-colors hover:bg-muted"
+                        onClick={() => {
+                          setShowGameMenu(false);
+                          importInputRef.current?.click();
+                        }}
+                      >
+                        <Upload className="size-5" />
+                        {t(language, 'importFromFile')}
+                      </button>
                     </div>
+                  )}
+                  <input
+                    ref={importInputRef}
+                    type="file"
+                    accept=".json,application/json"
+                    className="hidden"
+                    onChange={handleImportFile}
+                  />
+                  {importError && (
+                    <p className="absolute left-0 right-0 top-full mt-2 text-center text-destructive">{importError}</p>
                   )}
                 </div>
               </div>
