@@ -798,11 +798,13 @@ export function QuestionModal() {
                         {showAnswer ? question.answer : (isProgressiveClues || isPhraseQuestion) ? '' : question.question}
                     </div>
                     {!showAnswer && isProgressiveClues && (
-                        <div className="text-4xl md:text-5xl font-display text-center leading-relaxed max-w-5xl px-8">
-                            {t(language, 'progressiveCluesIntro1')}<br />{t(language, 'progressiveCluesIntro2')}
+                        <div className="text-4xl md:text-5xl font-display text-center leading-relaxed max-w-5xl px-8 whitespace-pre-line">
+                            {question.question?.trim()
+                                ? question.question.trim()
+                                : <>{t(language, 'progressiveCluesIntro1')}<br />{t(language, 'progressiveCluesIntro2')}</>}
                             <br />
                             <span className="text-primary font-bold">
-                                ({currencySymbol}500 → {currencySymbol}400 → {currencySymbol}300 → {currencySymbol}200 → {currencySymbol}100)
+                                ({Array.from({ length: Math.min(question.clues!.filter(c => c.trim()).length || 5, 5) }, (_, i) => `${currencySymbol}${(5 - i) * 100}`).join(' → ')})
                             </span>
                         </div>
                     )}

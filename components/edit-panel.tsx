@@ -715,13 +715,13 @@ export function EditPanel() {
                                                             </label>
                                                         </div>
                                                     )}
-                                                    {q.questionType !== 'phrase' && !q.progressiveClues && (
+                                                    {q.questionType !== 'phrase' && (
                                                         <div className="space-y-1 mb-[-6px]">
-                                                            <Label className="text-lg">{t(language, 'question')}</Label>
+                                                            <Label className="text-lg">{q.progressiveClues ? t(language, 'clueIntroLabel') : t(language, 'question')}</Label>
                                                             <Textarea
                                                                 value={q.question}
                                                                 onChange={(e) => updateQuestion(cat.id, q.id, { question: e.target.value })}
-                                                                placeholder={t(language, 'questionPlaceholder')}
+                                                                placeholder={q.progressiveClues ? [t(language, 'progressiveCluesIntro1'), t(language, 'progressiveCluesIntro2')].filter(Boolean).join(' ') : t(language, 'questionPlaceholder')}
                                                                 className="min-h-[30px] text-lg!"
                                                             />
                                                         </div>
